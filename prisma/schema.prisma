@@ -1,0 +1,134 @@
+// datasource and generator setup
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ---------------------------------------------------------
+//  ENUMS
+// ---------------------------------------------------------
+
+enum UserRole {
+  USER
+  COMPANY
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Provider {
+  EMAIL
+  GOOGLE
+}
+
+// ---------------------------------------------------------
+//  MODEL
+// ---------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  password      String?
+  provider      Provider @default(EMAIL)
+  profileImage  String?
+  contactNumber String?
+  address       String?
+  location      Json?
+
+  // User 
+  interests   String?
+  dataOfBirth String?
+  gender      String?
+
+  // Compnany 
+  companyType String?
+  webSite     String?
+
+  role   UserRole   @default(USER)
+  status UserStatus @default(ACTIVE)
+
+  otp          String?
+  otpExpiresAt DateTime?
+
+  isVerified   Boolean @default(false)
+  accessToken  String?
+  refreshToken String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Add {
+  id              String   @id @default(cuid())
+  type            String
+  description     String
+  content         String
+  location        String[]
+  website         String?
+  cta             String?
+  appShare        Float
+  mediaShare      Float
+  checkInLocation Float
+  storePurchase   Float
+  budget          Float
+  startDate       DateTime
+  endDate         DateTime
+  age             String
+  like            Int      @default(0)
+  comments        Int      @default(0)
+  share           Int      @default(0)
+  views           Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("add")
+}
+
+model Like {
+  id     String @id @default(cuid())
+  addId  String
+  userId String
+  type   String // Enum
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("likes")
+}
+
+model Comments {
+  id       String @id @default(cuid())
+  addId    String
+  userId   String
+  comments String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model Share {
+  id        String  @id @default(cuid())
+  senderId  String
+  receverId String?
+  addId     String
+  shareType String // Enum
+  value     Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("share")
+}
