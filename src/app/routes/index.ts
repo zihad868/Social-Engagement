@@ -1,7 +1,7 @@
 import express from "express";
 
 import { AuthRoutes } from "../modules/Auth/auth.routes";
-import { AddRoutes } from "../modules/Add/add.routes";
+import { AdRoutes } from "../modules/Add/add.routes";
 
 const router = express.Router();
 
@@ -11,8 +11,8 @@ const moduleRoutes = [
     route: AuthRoutes,
   },
   {
-    path: "/add",
-    route: AddRoutes,
+    path: "/ad",
+    route: AdRoutes,
   },
 ];
 

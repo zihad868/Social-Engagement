@@ -3,7 +3,7 @@ import express from "express";
 import auth from "../../middlewares/auth";
 import { createStorage } from "../../../helpars/fileUploader";
 import multer from "multer";
-import { AddController } from "./add.controller";
+import { AdController } from "./add.controller";
 
 const router = express.Router();
 
@@ -14,7 +14,14 @@ router.post(
   "/create",
   auth(UserRole.COMPANY),
   fileUpload,
-  AddController.createAdd
+  AdController.createAd
 );
 
-export const AddRoutes = router;
+router.patch(
+  "/update/:id",
+  auth(UserRole.COMPANY),
+  fileUpload,
+  AdController.updateAd
+);
+
+export const AdRoutes = router;

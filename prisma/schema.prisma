@@ -64,12 +64,12 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  adds      Add[]
+  ads       Ad[]
 
   @@map("users")
 }
 
-model Add {
+model Ad {
   id              String   @id @default(cuid())
   userId          String
   type            String
@@ -97,7 +97,7 @@ model Add {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("add")
+  @@map("ads")
 }
 
 model Like {
