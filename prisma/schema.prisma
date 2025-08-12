@@ -76,7 +76,7 @@ model Add {
   description     String
   image           String?
   content         String
-  location        String[]
+  location        Json
   website         String?
   cta             String?
   appShare        Float
