@@ -288,9 +288,73 @@ const getUserAds = async (
   };
 };
 
+const getCompanyAds = async (
+  userId: string,
+  filters: {
+    search?: string;
+    category?: string;
+  },
+  options: IPaginationOptions
+) => {
+  const { search, category } = filters;
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  const andConditions: Prisma.AdWhereInput[] = [
+    { isDeleted: false, isStop: false, userId: user.id },
+  ];
+
+  // 🔍 Search by name or description
+  if (search) {
+    andConditions.push({
+      OR: ["description"].map((field) => ({
+        [field]: {
+          contains: search,
+          mode: "insensitive",
+        },
+      })),
+    });
+  }
+
+  // 📂 Filter by Category
+  if (category) {
+    andConditions.push({
+      category: category,
+    });
+  }
+
+  const whereConditions: Prisma.AdWhereInput = {
+    AND: andConditions,
+  };
+
+  const products = await prisma.ad.findMany({
+    where: whereConditions,
+    skip,
+    take: limit,
+    orderBy: { createdAt: "desc" },
+  });
+
+  const total = await prisma.ad.count({ where: whereConditions });
+
+  return {
+    meta: { page, limit, total },
+    data: products,
+  };
+};
+
 export const AddService = {
   createAdd,
   updateAdd,
   getSingleAd,
   getUserAds,
+  getCompanyAds,
 };

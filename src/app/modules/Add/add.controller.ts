@@ -84,9 +84,31 @@ const getUserAds = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Fetched all categories",
+    message: "Fetched add categories",
     data: result,
   });
 });
 
-export const AdController = { createAd, updateAd, getSingleAd, getUserAds };
+const getCompanyAds = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const filters = pick(req.query, ["search", "category"]);
+  const options = pick(req.query, paginationFields);
+
+  const result = await AddService.getCompanyAds(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Fetched company add categories",
+    data: result,
+  });
+});
+
+export const AdController = {
+  createAd,
+  updateAd,
+  getSingleAd,
+  getUserAds,
+  getCompanyAds,
+};
