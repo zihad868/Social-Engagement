@@ -10,7 +10,7 @@ const router = express.Router();
 const upload = multer({ storage: createStorage("add") });
 const fileUpload = upload.single("file");
 
-router.get("/user-ads", AdController.getUserAds);
+router.get("/user-ads", auth(), AdController.getUserAds);
 router.get("/single/:id", AdController.getSingleAd);
 
 router.post(

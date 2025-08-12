@@ -74,10 +74,12 @@ const getSingleAd = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getUserAds = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["search"]);
+  const userId = req.user.id;
+
+  const filters = pick(req.query, ["search", "category", "location"]);
   const options = pick(req.query, paginationFields);
 
-  const result = await AddService.getUserAds(filters, options);
+  const result = await AddService.getUserAds(userId, filters, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

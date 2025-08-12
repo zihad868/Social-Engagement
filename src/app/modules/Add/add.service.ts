@@ -103,6 +103,7 @@ const getSingleAd = async (addId: string) => {
 };
 
 const getUserAds = async (
+  userId: string,
   filters: {
     search?: string;
     category?: string;
@@ -110,10 +111,21 @@ const getUserAds = async (
   options: IPaginationOptions
 ) => {
   const { search, category } = filters;
-  const { page, skip, limit, sortBy, sortOrder } =
-    paginationHelpers.calculatePagination(options);
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
-  const andConditions: Prisma.AdWhereInput[] = [{ isDeleted: false }];
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  const andConditions: Prisma.AdWhereInput[] = [
+    { isDeleted: false, isStop: false },
+  ];
 
   // 🔍 Search by name or description
   if (search) {
@@ -128,6 +140,11 @@ const getUserAds = async (
   }
 
   // 📂 Filter by Category
+  if (category) {
+    andConditions.push({
+      category: category,
+    });
+  }
 
   const whereConditions: Prisma.AdWhereInput = {
     AND: andConditions,
@@ -137,8 +154,7 @@ const getUserAds = async (
     where: whereConditions,
     skip,
     take: limit,
-    orderBy:
-      sortBy && sortOrder ? { [sortBy]: sortOrder } : { createdAt: "desc" },
+    orderBy: { createdAt: "desc" },
   });
 
   const total = await prisma.ad.count({ where: whereConditions });
