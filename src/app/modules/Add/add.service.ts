@@ -102,35 +102,156 @@ const getSingleAd = async (addId: string) => {
   return ad;
 };
 
+// const getUserAds = async (
+//   userId: string,
+//   filters: {
+//     search?: string;
+//     category?: string;
+//     location?: string;
+//   },
+//   options: IPaginationOptions
+// ) => {
+//   const { search, category, location } = filters;
+//   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
+//   const user = await prisma.user.findUnique({
+//     where: {
+//       id: userId,
+//     },
+//   });
+
+//   if (!user) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+//   }
+
+//   const andConditions: Prisma.AdWhereInput[] = [
+//     { isDeleted: false, isStop: false },
+//   ];
+
+//   // 🔍 Search by name or description
+//   if (search) {
+//     andConditions.push({
+//       OR: ["type", "description"].map((field) => ({
+//         [field]: {
+//           contains: search,
+//           mode: "insensitive",
+//         },
+//       })),
+//     });
+//   }
+
+//   // 📂 Filter by Category
+//   if (category) {
+//     andConditions.push({
+//       category: category,
+//     });
+//   }
+
+//   // location filter
+//   console.log("user lat long", user.location);
+//   console.log("loacation", location);
+
+//   const whereConditions: Prisma.AdWhereInput = {
+//     AND: andConditions,
+//   };
+
+//   const products = await prisma.ad.findMany({
+//     where: whereConditions,
+//     skip,
+//     take: limit,
+//     orderBy: { createdAt: "desc" },
+//   });
+
+//   const total = await prisma.ad.count({ where: whereConditions });
+
+//   return {
+//     meta: { page, limit, total },
+//     data: products,
+//   };
+// };
+
+// 🌍 Constants
+const EARTH_RADIUS_KM = 6371; // Earth radius in kilometers
+const LOCATION_RANGES_KM: Record<string, number> = {
+  Nearby: 800,
+  Argosaronic: 1600,
+  NorthAegean: 2700,
+};
+
+// 📏 Calculate distance between two coordinates (Haversine formula)
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+
+  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+// 🎯 Normalize location to [lat, lon] as numbers
+const normalizeLocation = (location: unknown): [number, number] => {
+  if (!Array.isArray(location) || location.length !== 2) {
+    throw new Error("Invalid location format");
+  }
+  const lon = Number(location[0]);
+  const lat = Number(location[1]);
+  if (isNaN(lat) || isNaN(lon)) {
+    throw new Error("Invalid coordinates: must be numbers");
+  }
+  return [lat, lon]; // swap to lat-lon order
+};
+
+// 📌 Filter ads by location & range
+const filterAdsByLocation = (
+  ads: any[],
+  userLocation: [number, number],
+  locationFilter: string
+): any[] => {
+  const maxDistance = LOCATION_RANGES_KM[locationFilter] || 0;
+  if (!maxDistance) return ads;
+
+  const [userLat, userLon] = userLocation;
+
+  return ads.filter((ad) => {
+    if (!Array.isArray(ad.location) || ad.location.length !== 2) return false;
+
+    const [adLon, adLat] = ad.location.map(Number);
+    const distance = calculateDistance(userLat, userLon, adLat, adLon);
+
+    console.log("distance: ", distance);
+
+    return distance <= maxDistance;
+  });
+};
+
+// 🚀 Main Function
 const getUserAds = async (
   userId: string,
-  filters: {
-    search?: string;
-    category?: string;
-  },
+  filters: { search?: string; category?: string; location?: string },
   options: IPaginationOptions
 ) => {
-  const { search, category } = filters;
+  const { search, category, location } = filters;
   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-  });
-
-  if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
-  }
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
 
   const andConditions: Prisma.AdWhereInput[] = [
     { isDeleted: false, isStop: false },
   ];
 
-  // 🔍 Search by name or description
   if (search) {
     andConditions.push({
-      OR: ["type", "description"].map((field) => ({
+      OR: ["description"].map((field) => ({
         [field]: {
           contains: search,
           mode: "insensitive",
@@ -139,29 +260,31 @@ const getUserAds = async (
     });
   }
 
-  // 📂 Filter by Category
   if (category) {
-    andConditions.push({
-      category: category,
-    });
+    andConditions.push({ category });
   }
 
-  const whereConditions: Prisma.AdWhereInput = {
-    AND: andConditions,
-  };
+  const whereConditions: Prisma.AdWhereInput = { AND: andConditions };
 
-  const products = await prisma.ad.findMany({
+  let ads = await prisma.ad.findMany({
     where: whereConditions,
-    skip,
-    take: limit,
     orderBy: { createdAt: "desc" },
   });
 
-  const total = await prisma.ad.count({ where: whereConditions });
+  // ✅ Safe location normalization
+  console.log("location: ", location);
+  console.log("user location: ", user.location);
+  if (location && user.location) {
+    const normalizedUserLocation = normalizeLocation(user.location);
+    ads = filterAdsByLocation(ads, normalizedUserLocation, location);
+  }
+
+  const total = ads.length;
+  const paginatedAds = ads.slice(skip, skip + limit);
 
   return {
     meta: { page, limit, total },
-    data: products,
+    data: paginatedAds,
   };
 };
 
