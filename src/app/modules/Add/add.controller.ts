@@ -12,9 +12,9 @@ const createAd = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   if (!req.file) throw new ApiError(httpStatus.BAD_REQUEST, "File is required");
 
-  const image = `${process.env.BACKEND_IMAGE_URL}/add/${req.file.filename}`;
+  const content = `${process.env.BACKEND_IMAGE_URL}/add/${req.file.filename}`;
   const parsedData = JSON.parse(req.body.data);
-  const addData = { ...parsedData, image };
+  const addData = { ...parsedData, content };
 
   const result = await AddService.createAdd(userId, addData);
   sendResponse(res, {
@@ -37,27 +37,54 @@ const updateAd = catchAsync(async (req: Request, res: Response) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Add not found");
   }
 
-  const image = req.file
+  const content = req.file
     ? `${process.env.BACKEND_IMAGE_URL}/add/${req.file.filename}`
-    : addExist.image;
+    : addExist.content;
 
   const parsedData = req.body.data ? JSON.parse(req.body.data) : req.body;
 
   // Prepare update payload
   const addData = {
-    image,
+    content,
     ...parsedData,
   };
 
   // Update add using service
-  const updatedAdd = await AddService.updateAdd(req.user.id, addId, addData);
+  const updatedAd = await AddService.updateAdd(req.user.id, addId, addData);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Ad updated successfully",
-    data: updatedAdd,
+    data: updatedAd,
   });
 });
 
-export const AdController = { createAd, updateAd };
+const getSingleAd = catchAsync(async (req: Request, res: Response) => {
+  const addId = req.params.id;
+
+  const ad = await AddService.getSingleAd(addId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Ad retrieved successfully",
+    data: ad,
+  });
+});
+
+const getUserAds = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, ["search"]);
+  const options = pick(req.query, paginationFields);
+
+  const result = await AddService.getUserAds(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Fetched all categories",
+    data: result,
+  });
+});
+
+export const AdController = { createAd, updateAd, getSingleAd, getUserAds };

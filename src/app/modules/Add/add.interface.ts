@@ -1,7 +1,6 @@
 export interface IAdd {
-  type: string;
+  category: string;
   description: string;
-  image?: string | null;
   content: string;
   location: string[];
   website?: string | null;

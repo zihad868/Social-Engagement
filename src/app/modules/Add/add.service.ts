@@ -4,6 +4,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { IAdd } from "./add.interface";
+import { Prisma } from "@prisma/client";
 
 const createAdd = async (userId: string, add: IAdd) => {
   const user = await prisma.user.findUnique({
@@ -23,9 +24,8 @@ const createAdd = async (userId: string, add: IAdd) => {
   const addCreate = await prisma.ad.create({
     data: {
       userId: user.id,
-      type: add.type,
+      category: add.category,
       description: add.description,
-      image: add.image,
       content: add.content,
       location: add.location,
       website: add.website,
@@ -90,7 +90,68 @@ const updateAdd = async (
   return updatedAdd;
 };
 
+const getSingleAd = async (addId: string) => {
+  const ad = await prisma.ad.findUnique({
+    where: { id: addId },
+  });
+
+  if (!ad) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Add not found");
+  }
+
+  return ad;
+};
+
+const getUserAds = async (
+  filters: {
+    search?: string;
+    category?: string;
+  },
+  options: IPaginationOptions
+) => {
+  const { search, category } = filters;
+  const { page, skip, limit, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+
+  const andConditions: Prisma.AdWhereInput[] = [{ isDeleted: false }];
+
+  // 🔍 Search by name or description
+  if (search) {
+    andConditions.push({
+      OR: ["type", "description"].map((field) => ({
+        [field]: {
+          contains: search,
+          mode: "insensitive",
+        },
+      })),
+    });
+  }
+
+  // 📂 Filter by Category
+
+  const whereConditions: Prisma.AdWhereInput = {
+    AND: andConditions,
+  };
+
+  const products = await prisma.ad.findMany({
+    where: whereConditions,
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder ? { [sortBy]: sortOrder } : { createdAt: "desc" },
+  });
+
+  const total = await prisma.ad.count({ where: whereConditions });
+
+  return {
+    meta: { page, limit, total },
+    data: products,
+  };
+};
+
 export const AddService = {
   createAdd,
   updateAdd,
+  getSingleAd,
+  getUserAds,
 };

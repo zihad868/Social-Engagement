@@ -72,9 +72,8 @@ model User {
 model Ad {
   id              String   @id @default(cuid())
   userId          String
-  type            String
+  category        String
   description     String
-  image           String?
   content         String
   location        Json
   website         String?
@@ -91,6 +90,9 @@ model Ad {
   comments        Int      @default(0)
   share           Int      @default(0)
   views           Int      @default(0)
+
+  isDeleted Boolean @default(false)
+  isStop    Boolean @default(false)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
