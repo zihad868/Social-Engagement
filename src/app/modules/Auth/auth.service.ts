@@ -385,24 +385,56 @@ const getMyProfile = async (email: string) => {
     throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized");
   }
 
-  const userProfile = await prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: {
       email,
     },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      isVerified: true,
-    },
   });
 
-  if (!userProfile) {
+  if (!user) {
     throw new ApiError(404, "User not found");
   }
 
-  return userProfile;
+  if (user.role === "USER" || user.role === "ADMIN") {
+    const userProfile = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+      select: {
+        name: true,
+        email: true,
+        profileImage: true,
+        contactNumber: true,
+        address: true,
+        location: true,
+        interests: true,
+        dataOfBirth: true,
+        gender: true,
+      },
+    });
+
+    return userProfile;
+  }
+
+  if (user.role === "COMPANY") {
+    const userProfile = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+      select: {
+        name: true,
+        email: true,
+        profileImage: true,
+        contactNumber: true,
+        address: true,
+        location: true,
+        companyType: true,
+        webSite: true,
+      },
+    });
+
+    return userProfile;
+  }
 };
 
 const forgetPassword = async (email: string) => {
