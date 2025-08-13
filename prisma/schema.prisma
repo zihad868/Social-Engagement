@@ -80,6 +80,7 @@ model User {
   comments              Comments[]
   sentFriendRequest     Friend[]   @relation("SentFriendRequest")
   receivedFriendRequest Friend[]   @relation("ReceivedFriendRequest")
+  Bookmark              Bookmark[]
 
   @@map("users")
 }
@@ -115,6 +116,7 @@ model Ad {
   updatedAt DateTime   @updatedAt
   likes     Like[]
   comments  Comments[]
+  bookmark  Bookmark[]
 
   @@map("ads")
 }
@@ -178,4 +180,19 @@ model Share {
   updatedAt DateTime @updatedAt
 
   @@map("share")
+}
+
+model Bookmark {
+  id     String @id @default(cuid())
+  userId String
+  adId   String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad   Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, adId])
+  @@map("bookmarks")
 }

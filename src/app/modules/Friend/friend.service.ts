@@ -40,7 +40,7 @@ const sendFriendRequest = async (senderId: string, receiverId: string) => {
     if (existing.status === FriendStatus.PENDING) {
       throw new ApiError(httpStatus.CONFLICT, "Friend request already pending");
     }
-    if (existing.status === FriendStatus.BLOCKED) {
+    if (existing.status === FriendStatus.REJECT) {
       throw new ApiError(httpStatus.CONFLICT, "You are blocked");
     }
   }
