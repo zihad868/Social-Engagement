@@ -28,6 +28,11 @@ enum Provider {
   GOOGLE
 }
 
+enum LikeType {
+  LIKE
+  DISLIKE
+}
+
 // ---------------------------------------------------------
 //  MODEL
 // ---------------------------------------------------------
@@ -65,6 +70,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ads       Ad[]
+  likes     Like[]
 
   @@map("users")
 }
@@ -86,10 +92,10 @@ model Ad {
   startDate       DateTime
   endDate         DateTime
   age             String
-  like            Int      @default(0)
-  comments        Int      @default(0)
-  share           Int      @default(0)
-  views           Int      @default(0)
+  likeCount       Int      @default(0)
+  commentCount    Int      @default(0)
+  shareCount      Int      @default(0)
+  viewCount       Int      @default(0)
 
   isDeleted Boolean @default(false)
   isStop    Boolean @default(false)
@@ -98,15 +104,19 @@ model Ad {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  likes     Like[]
 
   @@map("ads")
 }
 
 model Like {
-  id     String @id @default(cuid())
-  addId  String
+  id     String   @id @default(cuid())
+  adId   String
   userId String
-  type   String // Enum
+  type   LikeType @default(LIKE)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  add  Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -116,7 +126,7 @@ model Like {
 
 model Comments {
   id       String @id @default(cuid())
-  addId    String
+  adId     String
   userId   String
   comments String
 

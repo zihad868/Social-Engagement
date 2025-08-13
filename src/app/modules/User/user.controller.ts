@@ -45,4 +45,18 @@ const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const UserController = { updateUserProfile };
+const createLike = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const adId = req.params.adId;
+
+  const result = await UserService.createLike(userId, adId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Create like sucess",
+    data: result,
+  });
+});
+
+export const UserController = { updateUserProfile, createLike };

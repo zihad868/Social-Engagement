@@ -39,6 +39,61 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
   };
 };
 
+const createLike = async (userId: string, adId: string) => {
+  const likeExist = await prisma.like.findFirst({
+    where: {
+      userId: userId,
+      adId: adId,
+    },
+  });
+
+  if (likeExist) {
+    const like = await prisma.$transaction(async (TX) => {
+      await TX.ad.update({
+        where: {
+          id: adId,
+        },
+        data: {
+          likeCount: {
+            decrement: 1,
+          },
+        },
+      });
+
+      await TX.like.delete({
+        where: {
+          id: likeExist.id,
+        },
+      });
+    });
+
+    return like;
+  }
+
+  const like = await prisma.$transaction(async (TX) => {
+    await TX.like.create({
+      data: {
+        userId: userId,
+        adId: adId,
+      },
+    });
+
+    await TX.ad.update({
+      where: {
+        id: adId,
+      },
+      data: {
+        likeCount: {
+          increment: 1,
+        },
+      },
+    });
+  });
+
+  return like;
+};
+
 export const UserService = {
   updateUserProfile,
+  createLike,
 };
