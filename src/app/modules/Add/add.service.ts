@@ -173,7 +173,7 @@ const getSingleAd = async (addId: string) => {
 // 🌍 Constants
 const EARTH_RADIUS_KM = 6371; // Earth radius in kilometers
 const LOCATION_RANGES_KM: Record<string, number> = {
-  Nearby: 800,
+  Nearby: 700,
   Argosaronic: 1600,
   NorthAegean: 2700,
 };
@@ -186,6 +186,9 @@ const calculateDistance = (
   lon2: number
 ): number => {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+  // console.log("user: ", lat1, lon1);
+  // console.log("Post: ", lat2, lon2);
 
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
@@ -202,8 +205,8 @@ const normalizeLocation = (location: unknown): [number, number] => {
   if (!Array.isArray(location) || location.length !== 2) {
     throw new Error("Invalid location format");
   }
-  const lon = Number(location[0]);
-  const lat = Number(location[1]);
+  const lat = Number(location[0]);
+  const lon = Number(location[1]);
   if (isNaN(lat) || isNaN(lon)) {
     throw new Error("Invalid coordinates: must be numbers");
   }
@@ -224,7 +227,7 @@ const filterAdsByLocation = (
   return ads.filter((ad) => {
     if (!Array.isArray(ad.location) || ad.location.length !== 2) return false;
 
-    const [adLon, adLat] = ad.location.map(Number);
+    const [adLat, adLon] = ad.location.map(Number);
     const distance = calculateDistance(userLat, userLon, adLat, adLon);
 
     console.log("distance: ", distance);
