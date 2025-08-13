@@ -1,0 +1,169 @@
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
+import prisma from "../../../shared/prisma";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import { paginationHelpers } from "../../../helpars/paginationHelper";
+import { FriendStatus, Prisma } from "@prisma/client";
+
+const sendFriendRequest = async (senderId: string, receiverId: string) => {
+  if (senderId === receiverId) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "Cannot send friend request to yourself"
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: receiverId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Recever not found");
+  }
+
+  // Check if a friend relationship already exists in either direction
+  const existing = await prisma.friend.findFirst({
+    where: {
+      OR: [
+        { user1Id: senderId, user2Id: receiverId },
+        { user1Id: receiverId, user2Id: senderId },
+      ],
+    },
+  });
+
+  if (existing) {
+    if (existing.status === FriendStatus.ACCEPTED) {
+      throw new ApiError(httpStatus.CONFLICT, "You are already friends");
+    }
+    if (existing.status === FriendStatus.PENDING) {
+      throw new ApiError(httpStatus.CONFLICT, "Friend request already pending");
+    }
+    if (existing.status === FriendStatus.BLOCKED) {
+      throw new ApiError(httpStatus.CONFLICT, "You are blocked");
+    }
+  }
+
+  // Create new friend request
+  const friendRequest = await prisma.friend.create({
+    data: {
+      user1Id: senderId,
+      user2Id: receiverId,
+      status: FriendStatus.PENDING,
+    },
+  });
+
+  return friendRequest;
+};
+
+const acceptRejectFriendRequest = async (
+  reqId: string,
+  status: FriendStatus
+) => {
+  const request = await prisma.friend.findUnique({
+    where: {
+      id: reqId,
+    },
+  });
+
+  if (!request) {
+    throw new Error("Friend request not found");
+  }
+  if (request.status !== FriendStatus.PENDING) {
+    throw new Error("Friend request is not pending");
+  }
+
+  const updatedRequest = await prisma.friend.update({
+    where: {
+      id: reqId,
+    },
+    data: {
+      status: status,
+    },
+  });
+
+  return updatedRequest;
+};
+
+const friendsHistory = async (userId: string) => {
+  const friendList = await prisma.friend.findMany({
+    where: {
+      AND: [
+        { status: "ACCEPTED" },
+        { OR: [{ user1Id: userId }, { user2Id: userId }] },
+      ],
+    },
+    select: {
+      id: true,
+      user1: {
+        select: {
+          name: true,
+          profileImage: true,
+        },
+      },
+      user2: {
+        select: {
+          name: true,
+          profileImage: true,
+        },
+      },
+    },
+  });
+
+  const friendListCount = await prisma.friend.count({
+    where: {
+      AND: [
+        { status: "ACCEPTED" },
+        { OR: [{ user1Id: userId }, { user2Id: userId }] },
+      ],
+    },
+  });
+
+  const friendRequest = await prisma.friend.findMany({
+    where: {
+      AND: [
+        { status: "PENDING" },
+        { OR: [{ user2Id: userId }] }, // { user1Id: userId },
+      ],
+    },
+    select: {
+      id: true,
+      user1: {
+        select: {
+          id: true,
+          name: true,
+          profileImage: true,
+        },
+      },
+      //   user2: {
+      //     select: {
+      //       name: true,
+      //       profileImage: true,
+      //     },
+      //   },
+    },
+  });
+
+  const friendRequestCount = await prisma.friend.count({
+    where: {
+      AND: [
+        { status: "PENDING" },
+        { OR: [{ user2Id: userId }] }, //  { user2Id: userId }
+      ],
+    },
+  });
+
+  return {
+    friendListCount,
+    friendRequestCount,
+    friendList,
+    friendRequest,
+  };
+};
+
+export const FriendService = {
+  sendFriendRequest,
+  acceptRejectFriendRequest,
+  friendsHistory,
+};

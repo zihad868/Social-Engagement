@@ -33,6 +33,12 @@ enum LikeType {
   DISLIKE
 }
 
+enum FriendStatus {
+  PENDING
+  ACCEPTED
+  REJECT
+}
+
 // ---------------------------------------------------------
 //  MODEL
 // ---------------------------------------------------------
@@ -57,9 +63,8 @@ model User {
   companyType String?
   webSite     String?
 
-  role   UserRole   @default(USER)
-  status UserStatus @default(ACTIVE)
-
+  role         UserRole   @default(USER)
+  status       UserStatus @default(ACTIVE)
   otp          String?
   otpExpiresAt DateTime?
 
@@ -67,11 +72,14 @@ model User {
   accessToken  String?
   refreshToken String?
 
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  ads       Ad[]
-  likes     Like[]
-  comments  Comments[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ads                   Ad[]
+  likes                 Like[]
+  comments              Comments[]
+  sentFriendRequest     Friend[]   @relation("SentFriendRequest")
+  receivedFriendRequest Friend[]   @relation("ReceivedFriendRequest")
 
   @@map("users")
 }
@@ -118,7 +126,7 @@ model Like {
   type   LikeType @default(LIKE)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  add  Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+  ad   Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -133,7 +141,7 @@ model Comments {
   comments String
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  add  Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+  ad   Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -141,11 +149,28 @@ model Comments {
   @@map("comments")
 }
 
+model Friend {
+  id String @id @default(cuid())
+
+  user1Id String
+  user2Id String
+
+  user1 User @relation("SentFriendRequest", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("ReceivedFriendRequest", fields: [user2Id], references: [id], onDelete: Cascade)
+
+  status    FriendStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([user1Id, user2Id])
+  @@map("friends")
+}
+
 model Share {
   id        String  @id @default(cuid())
   senderId  String
   receverId String?
-  addId     String
+  adId      String
   shareType String // Enum
   value     Float
 
