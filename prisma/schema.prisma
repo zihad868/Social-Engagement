@@ -62,6 +62,7 @@ model User {
   // Compnany 
   companyType String?
   webSite     String?
+  followers   Int     @default(0)
 
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)
@@ -78,9 +79,11 @@ model User {
   ads                   Ad[]
   likes                 Like[]
   comments              Comments[]
-  sentFriendRequest     Friend[]   @relation("SentFriendRequest")
-  receivedFriendRequest Friend[]   @relation("ReceivedFriendRequest")
-  Bookmark              Bookmark[]
+  sentFriendRequest     Friend[]    @relation("SentFriendRequest")
+  receivedFriendRequest Friend[]    @relation("ReceivedFriendRequest")
+  bookmark              Bookmark[]
+  follower              Followers[] @relation("UserFollowers")
+  company               Followers[] @relation("CompanyFollowers")
 
   @@map("users")
 }
@@ -195,4 +198,18 @@ model Bookmark {
 
   @@unique([userId, adId])
   @@map("bookmarks")
+}
+
+model Followers {
+  id        String @id @default(cuid())
+  userId    String
+  companyId String
+
+  follower User @relation("UserFollowers", fields: [userId], references: [id], onDelete: Cascade)
+  company  User @relation("CompanyFollowers", fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, companyId])
+  @@map("followers")
 }
