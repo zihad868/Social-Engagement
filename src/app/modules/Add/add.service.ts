@@ -93,13 +93,50 @@ const updateAdd = async (
 const getSingleAd = async (addId: string) => {
   const ad = await prisma.ad.findUnique({
     where: { id: addId },
+    select: {
+      id: true,
+      category: true,
+      description: true,
+      content: true,
+      location: true,
+      website: true,
+      cta: true,
+      appShare: true,
+      mediaShare: true,
+      checkInLocation: true,
+      storePurchase: true,
+      budget: true,
+      startDate: true,
+      endDate: true,
+      age: true,
+      likeCount: true,
+      commentCount: true,
+      shareCount: true,
+      viewCount: true,
+      user: {
+        select: {
+          name: true,
+          profileImage: true,
+        },
+      },
+      likes: {
+        select: {
+          user: {
+            select: {
+              name: true,
+              profileImage: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!ad) {
     throw new ApiError(httpStatus.NOT_FOUND, "Add not found");
   }
 
-  return ad;
+  return { ad };
 };
 
 // const getUserAds = async (

@@ -69,7 +69,7 @@ const getSingleAd = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Ad retrieved successfully",
-    data: ad,
+    data: ad.ad,
   });
 });
 
