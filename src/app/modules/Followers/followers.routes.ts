@@ -5,11 +5,10 @@ import { FollowerController } from "./followers.controller";
 
 const router = express.Router();
 
-router.post("/follow", auth(UserRole.USER), FollowerController.followCompany);
 router.post(
-  "/unfollow",
+  "/company-follow",
   auth(UserRole.USER),
-  FollowerController.unfollowCompany
+  FollowerController.followUnFollowCompany
 );
 
 router.get(

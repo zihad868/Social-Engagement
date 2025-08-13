@@ -5,34 +5,24 @@ import httpStatus from "http-status";
 import { FollowerService } from "./followers.service";
 
 // Follow company
-const followCompany = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const { companyId } = req.body;
+const followUnFollowCompany = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user.id;
+    const { companyId } = req.body;
 
-  const result = await FollowerService.followCompany(userId, companyId);
+    const result = await FollowerService.followUnFollowCompany(
+      userId,
+      companyId
+    );
 
-  sendResponse(res, {
-    statusCode: httpStatus.CREATED,
-    success: true,
-    message: "Followed company successfully",
-    data: result,
-  });
-});
-
-// Unfollow company
-const unfollowCompany = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const { companyId } = req.body;
-
-  const result = await FollowerService.unfollowCompany(userId, companyId);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Unfollowed company successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: "Followed company successfully",
+      data: result,
+    });
+  }
+);
 
 // Get followers of a company
 const getCompanyFollowers = catchAsync(async (req: Request, res: Response) => {
@@ -73,8 +63,7 @@ const getUserFollowing = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const FollowerController = {
-  followCompany,
-  unfollowCompany,
+  followUnFollowCompany,
   getCompanyFollowers,
   getUserFollowing,
 };

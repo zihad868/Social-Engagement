@@ -3,10 +3,15 @@ import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 
 // Follow a company
-const followCompany = async (userId: string, companyId: string) => {
+const followUnFollowCompany = async (userId: string, companyId: string) => {
   if (userId === companyId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "You cannot follow yourself");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "You cannot follow your company"
+    );
   }
+
+  console.log(userId, companyId);
 
   // Check if company exists
   const company = await prisma.user.findUnique({ where: { id: companyId } });
@@ -20,31 +25,44 @@ const followCompany = async (userId: string, companyId: string) => {
       userId_companyId: { userId, companyId },
     },
   });
+
   if (existingFollow) {
-    throw new ApiError(httpStatus.CONFLICT, "Already following this company");
+    const updateFollower = await prisma.$transaction(async (TX) => {
+      TX.followers.delete({
+        where: {
+          id: existingFollow.id,
+        },
+      });
+
+      TX.user.update({
+        where: {
+          id: companyId,
+        },
+        data: {
+          followers: { decrement: 1 },
+        },
+      });
+    });
+
+    return updateFollower;
   }
 
-  return prisma.followers.create({
-    data: { userId, companyId },
-  });
-};
+  const createFollowr = await prisma.$transaction(async (TX) => {
+    TX.followers.create({
+      data: { userId, companyId },
+    });
 
-// Unfollow a company
-const unfollowCompany = async (userId: string, companyId: string) => {
-  const follow = await prisma.followers.findUnique({
-    where: { userId_companyId: { userId, companyId } },
+    TX.user.update({
+      where: {
+        id: companyId,
+      },
+      data: {
+        followers: { increment: 1 },
+      },
+    });
   });
 
-  if (!follow) {
-    throw new ApiError(
-      httpStatus.NOT_FOUND,
-      "You are not following this company"
-    );
-  }
-
-  return prisma.followers.delete({
-    where: { userId_companyId: { userId, companyId } },
-  });
+  return createFollowr;
 };
 
 // Get all followers of a company (with pagination)
@@ -98,8 +116,7 @@ const getUserFollowing = async (
 };
 
 export const FollowerService = {
-  followCompany,
-  unfollowCompany,
+  followUnFollowCompany,
   getCompanyFollowers,
   getUserFollowing,
 };

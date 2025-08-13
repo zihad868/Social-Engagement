@@ -6,6 +6,7 @@ import { UserRoutes } from "../modules/User/user.routes";
 import { CompanyRoutes } from "../modules/Company/company.routes";
 import { FriendRoutes } from "../modules/Friend/friend.routes";
 import { BookmarkRoutes } from "../modules/Bookmark/bookmark.routes";
+import { FollowerRoutes } from "../modules/Followers/followers.routes";
 
 const router = express.Router();
 
@@ -33,6 +34,10 @@ const moduleRoutes = [
   {
     path: "/bookmark",
     route: BookmarkRoutes,
+  },
+  {
+    path: "/follow",
+    route: FollowerRoutes,
   },
 ];
 
