@@ -154,8 +154,6 @@ const deleteComment = async (commentId: string, userId: string) => {
   return { message: "Comment deleted successfully" };
 };
 
-const shareAdFrind = "";
-
 export const UserService = {
   updateUserProfile,
   createLike,
