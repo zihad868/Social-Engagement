@@ -59,4 +59,38 @@ const createLike = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const UserController = { updateUserProfile, createLike };
+const createComment = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const adId = req.params.adId;
+  const { comment } = req.body;
+
+  const result = await UserService.createComment(userId, adId, comment);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: "Comment added successfully",
+    data: result,
+  });
+});
+
+const deleteComment = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const commentId = req.params.commentId;
+
+  const result = await UserService.deleteComment(commentId, userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Comment deleted successfully",
+    data: result.message,
+  });
+});
+
+export const UserController = {
+  updateUserProfile,
+  createLike,
+  createComment,
+  deleteComment,
+};

@@ -11,12 +11,19 @@ const upload = multer({ storage: createStorage("profile") });
 const fileUpload = upload.single("file");
 
 router.post("/like/:adId", auth(), UserController.createLike);
+router.post("/comment/:adId", auth(), UserController.createComment);
 
 router.patch(
   "/update-profile",
   auth(UserRole.USER),
   fileUpload,
   UserController.updateUserProfile
+);
+
+router.delete(
+  "/comment-delete/:commentId",
+  auth(),
+  UserController.deleteComment
 );
 
 export const UserRoutes = router;

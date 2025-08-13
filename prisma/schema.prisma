@@ -67,10 +67,11 @@ model User {
   accessToken  String?
   refreshToken String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
   ads       Ad[]
   likes     Like[]
+  comments  Comments[]
 
   @@map("users")
 }
@@ -102,9 +103,10 @@ model Ad {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
   likes     Like[]
+  comments  Comments[]
 
   @@map("ads")
 }
@@ -129,6 +131,9 @@ model Comments {
   adId     String
   userId   String
   comments String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  add  Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

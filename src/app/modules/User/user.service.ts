@@ -93,7 +93,70 @@ const createLike = async (userId: string, adId: string) => {
   return like;
 };
 
+const createComment = async (userId: string, adId: string, comment: string) => {
+  // Ensure ad exists
+  const ad = await prisma.ad.findUnique({ where: { id: adId } });
+  if (!ad) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
+  }
+
+  const newComment = await prisma.$transaction(async (TX) => {
+    const commentData = await TX.comments.create({
+      data: {
+        userId,
+        adId,
+        comments: comment,
+      },
+    });
+
+    await TX.ad.update({
+      where: { id: adId },
+      data: {
+        commentCount: { increment: 1 },
+      },
+    });
+
+    return commentData;
+  });
+
+  return newComment;
+};
+
+const deleteComment = async (commentId: string, userId: string) => {
+  const existingComment = await prisma.comments.findUnique({
+    where: { id: commentId },
+  });
+
+  if (!existingComment) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Comment not found");
+  }
+
+  if (existingComment.userId !== userId) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "You can only delete your own comment"
+    );
+  }
+
+  await prisma.$transaction(async (TX) => {
+    await TX.comments.delete({
+      where: { id: commentId },
+    });
+
+    await TX.ad.update({
+      where: { id: existingComment.adId },
+      data: {
+        commentCount: { decrement: 1 },
+      },
+    });
+  });
+
+  return { message: "Comment deleted successfully" };
+};
+
 export const UserService = {
   updateUserProfile,
   createLike,
+  createComment,
+  deleteComment,
 };
