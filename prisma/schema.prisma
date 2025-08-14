@@ -189,7 +189,7 @@ model Friend {
 model Share {
   id          String    @id @default(cuid())
   senderId    String
-  receverId   String
+  receiverId  String
   adId        String
   shareType   ShareType
   value       Float
@@ -198,7 +198,7 @@ model Share {
   link        String?
 
   serder  User @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
-  recever User @relation("Recever", fields: [receverId], references: [id], onDelete: Cascade)
+  recever User @relation("Recever", fields: [receiverId], references: [id], onDelete: Cascade)
   ad      Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
