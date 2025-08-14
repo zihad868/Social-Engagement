@@ -89,26 +89,31 @@ model User {
 }
 
 model Ad {
-  id              String   @id @default(cuid())
-  userId          String
-  category        String
-  description     String
-  content         String
-  location        Json
-  website         String?
-  cta             String?
-  appShare        Float
-  mediaShare      Float
-  checkInLocation Float
-  storePurchase   Float
-  budget          Float
-  startDate       DateTime
-  endDate         DateTime
-  age             String
-  likeCount       Int      @default(0)
-  commentCount    Int      @default(0)
-  shareCount      Int      @default(0)
-  viewCount       Int      @default(0)
+  id               String   @id @default(cuid())
+  userId           String
+  category         String
+  description      String
+  content          String
+  location         Json
+  website          String?
+  cta              String?
+  friendShare      Float
+  socialShare      Float
+  checkLocation    Float
+  totalShare       Float
+  storePurchase    Float
+  budget           Float
+  startDate        DateTime
+  endDate          DateTime
+  age              String
+  likeCount        Int      @default(0)
+  commentCount     Int      @default(0)
+  shareCount       Int      @default(0)
+  viewCount        Int      @default(0)
+  // Ad Share 
+  friendShareCnt   Int      @default(0)
+  socialShareCnt   Int      @default(0)
+  checkLocationCnt Int      @default(0)
 
   isDeleted Boolean @default(false)
   isStop    Boolean @default(false)

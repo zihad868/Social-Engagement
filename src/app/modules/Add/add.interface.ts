@@ -5,9 +5,9 @@ export interface IAdd {
   location: string[];
   website?: string | null;
   cta?: string | null;
-  appShare: number;
-  mediaShare: number;
-  checkInLocation: number;
+  friendShare: number;
+  socialShare: number;
+  checkLocation: number;
   storePurchase: number;
   budget: number;
   startDate: Date;
