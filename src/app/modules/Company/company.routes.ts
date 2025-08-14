@@ -10,6 +10,11 @@ const router = express.Router();
 const upload = multer({ storage: createStorage("profile") });
 const fileUpload = upload.single("file");
 
+router.get(
+  "/dashboard",
+  auth(UserRole.COMPANY),
+  CompanyController.companyDashboard
+);
 router.get("/:companyId", CompanyController.getCompanyId); // Single company by id
 
 router.patch(

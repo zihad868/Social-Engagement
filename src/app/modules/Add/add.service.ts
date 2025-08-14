@@ -129,6 +129,16 @@ const getSingleAd = async (addId: string) => {
           },
         },
       },
+      comments: {
+        select: {
+          user: {
+            select: {
+              name: true,
+              profileImage: true,
+            },
+          },
+        },
+      },
     },
   });
 

@@ -6,6 +6,16 @@ import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma } from "@prisma/client";
 
 const updateUserProfile = async (userId: string, payload: any) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
+  }
+
   const updateUser = await prisma.user.update({
     where: {
       id: userId,
@@ -62,7 +72,37 @@ const getCompanyId = async (companyId: string) => {
   return { company };
 };
 
+const companyDashboard = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
+  }
+
+  const totalAd = await prisma.ad.count({
+    where: {
+      userId: user.id,
+    },
+  });
+
+  const activeAd = await prisma.ad.count({
+    where: {
+      userId: user.id,
+    },
+  });
+
+  return {
+    totalAd,
+    activeAd,
+  };
+};
+
 export const CompanyService = {
   updateUserProfile,
   getCompanyId,
+  companyDashboard,
 };

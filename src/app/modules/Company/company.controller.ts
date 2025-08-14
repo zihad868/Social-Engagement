@@ -58,4 +58,21 @@ const getCompanyId = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const CompanyController = { updateUserProfile, getCompanyId };
+const companyDashboard = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const result = await CompanyService.companyDashboard(userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Retrive company dashboard sucessfully",
+    data: result,
+  });
+});
+
+export const CompanyController = {
+  updateUserProfile,
+  getCompanyId,
+  companyDashboard,
+};
