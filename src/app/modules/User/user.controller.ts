@@ -10,7 +10,7 @@ import { UserService } from "./user.service";
 
 const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  let profileImage = "";
+  let image = "";
 
   const user = await prisma.user.findUnique({
     where: {
@@ -22,16 +22,16 @@ const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  profileImage = user.image || "";
+  image = user.image || "";
 
   if (req.file) {
-    profileImage = `${process.env.BACKEND_IMAGE_URL}/profile/${req.file.filename}`;
+    image = `${process.env.BACKEND_IMAGE_URL}/profile/${req.file.filename}`;
   }
 
   const parsedData = req.body.data ? JSON.parse(req.body.data) : req.body;
 
   const data = {
-    profileImage,
+    image,
     ...parsedData,
   };
 
