@@ -11,11 +11,8 @@ router.post(
   FollowerController.followUnFollowCompany
 );
 
-router.get(
-  "/company/:companyId/followers",
-  auth(UserRole.USER, UserRole.COMPANY, UserRole.ADMIN),
-  FollowerController.getCompanyFollowers
-);
+router.get("/", auth(UserRole.COMPANY), FollowerController.getCompanyFollowers);
+
 router.get(
   "/following",
   auth(UserRole.USER),
