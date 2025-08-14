@@ -154,11 +154,33 @@ const friendsHistory = async (userId: string) => {
     },
   });
 
+  const following = await prisma.followers.findMany({
+    where: {
+      userId: userId,
+    },
+    select: {
+      follower: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
+  });
+
+  const followCount = await prisma.followers.count({
+    where: {
+      userId: userId,
+    },
+  });
+
   return {
     friendListCount,
     friendRequestCount,
+    followCount,
     friendList,
     friendRequest,
+    following,
   };
 };
 
