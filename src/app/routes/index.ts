@@ -36,7 +36,7 @@ const moduleRoutes = [
     route: BookmarkRoutes,
   },
   {
-    path: "/follow",
+    path: "/follower",
     route: FollowerRoutes,
   },
 ];

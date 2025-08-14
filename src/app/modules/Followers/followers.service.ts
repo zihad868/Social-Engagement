@@ -82,6 +82,15 @@ const getCompanyFollowers = async (
 
   const products = await prisma.followers.findMany({
     where: whereConditions,
+    select: {
+      follower: {
+        select: {
+          id: true,
+          name: true,
+          image: true,
+        },
+      },
+    },
     skip,
     take: limit,
     orderBy: { createdAt: "desc" },
