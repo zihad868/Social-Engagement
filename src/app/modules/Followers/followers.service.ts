@@ -14,8 +14,6 @@ const followUnFollowCompany = async (userId: string, companyId: string) => {
     );
   }
 
-  console.log(userId, companyId);
-
   // Check if company exists
   const company = await prisma.user.findUnique({ where: { id: companyId } });
   if (!company || company.role !== "COMPANY") {
@@ -39,9 +37,9 @@ const followUnFollowCompany = async (userId: string, companyId: string) => {
         where: { id: company.id },
         data: { followers: { decrement: 1 } },
       });
-      return { deleteFollowers, updateFollowers };
+      // return { deleteFollowers, updateFollowers };
     });
-    return updateFollower;
+    return { updateFollower, status: false };
   } else {
     const createFollower = await prisma.$transaction(async (TX) => {
       const create = await TX.followers.create({
@@ -51,9 +49,9 @@ const followUnFollowCompany = async (userId: string, companyId: string) => {
         where: { id: companyId },
         data: { followers: { increment: 1 } },
       });
-      return { create, updateCompany };
+      // return { create, updateCompany };
     });
-    return createFollower;
+    return { createFollower, status: true };
   }
 };
 

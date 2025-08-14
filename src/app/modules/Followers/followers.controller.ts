@@ -20,7 +20,9 @@ const followUnFollowCompany = catchAsync(
     sendResponse(res, {
       statusCode: httpStatus.CREATED,
       success: true,
-      message: "Followed company successfully",
+      message: `${
+        result.status === true ? "Follow" : "Unfollow"
+      } company successfully`,
       data: result,
     });
   }
