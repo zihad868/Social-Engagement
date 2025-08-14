@@ -45,4 +45,17 @@ const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const CompanyController = { updateUserProfile };
+const getCompanyId = catchAsync(async (req: Request, res: Response) => {
+  const companyId = req.params.companyId;
+
+  const company = await CompanyService.getCompanyId(companyId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Retrive company successfully",
+    data: company,
+  });
+});
+
+export const CompanyController = { updateUserProfile, getCompanyId };

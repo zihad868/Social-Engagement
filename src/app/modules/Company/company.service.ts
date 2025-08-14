@@ -36,6 +36,33 @@ const updateUserProfile = async (userId: string, payload: any) => {
   };
 };
 
+const getCompanyId = async (companyId: string) => {
+  const company = await prisma.user.findUnique({
+    where: {
+      id: companyId,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      profileImage: true,
+      contactNumber: true,
+      address: true,
+      location: true,
+      companyType: true,
+      webSite: true,
+      followers: true,
+    },
+  });
+
+  if (!company) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
+  }
+
+  return { company };
+};
+
 export const CompanyService = {
   updateUserProfile,
+  getCompanyId,
 };
