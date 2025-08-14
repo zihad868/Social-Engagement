@@ -105,10 +105,38 @@ const getCompanyAds = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const stopAd = catchAsync(async (req: Request, res: Response) => {
+  const addId = req.params.id;
+
+  const ad = await AddService.stopAd(addId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Ad stop successfully",
+    data: ad,
+  });
+});
+
+const deleteAd = catchAsync(async (req: Request, res: Response) => {
+  const addId = req.params.id;
+
+  const ad = await AddService.deleteAd(addId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Ad stop successfully",
+    data: ad,
+  });
+});
+
 export const AdController = {
   createAd,
   updateAd,
   getSingleAd,
   getUserAds,
   getCompanyAds,
+  stopAd,
+  deleteAd,
 };

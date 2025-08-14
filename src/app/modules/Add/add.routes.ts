@@ -28,4 +28,7 @@ router.patch(
   AdController.updateAd
 );
 
+router.patch("/stop/:id", auth(UserRole.COMPANY), AdController.stopAd);
+router.patch("/delete/:id", auth(UserRole.COMPANY), AdController.deleteAd);
+
 export const AdRoutes = router;

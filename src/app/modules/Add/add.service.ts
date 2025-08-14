@@ -114,6 +114,9 @@ const getSingleAd = async (addId: string) => {
       commentCount: true,
       shareCount: true,
       viewCount: true,
+      friendShareCnt: true,
+      socialShareCnt: true,
+      checkLocationCnt: true,
       user: {
         select: {
           name: true,
@@ -402,10 +405,62 @@ const getCompanyAds = async (
   };
 };
 
+const stopAd = async (adId: string) => {
+  const adExist = await prisma.ad.findUnique({
+    where: {
+      id: adId,
+    },
+  });
+
+  if (!adExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
+  }
+
+  const adStop = await prisma.ad.update({
+    where: {
+      id: adExist.id,
+    },
+    data: {
+      isStop: true,
+    },
+  });
+
+  return {
+    adStop,
+  };
+};
+
+const deleteAd = async (adId: string) => {
+  const adExist = await prisma.ad.findUnique({
+    where: {
+      id: adId,
+    },
+  });
+
+  if (!adExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
+  }
+
+  const adStop = await prisma.ad.update({
+    where: {
+      id: adExist.id,
+    },
+    data: {
+      isDeleted: true,
+    },
+  });
+
+  return {
+    adStop,
+  };
+};
+
 export const AddService = {
   createAdd,
   updateAdd,
   getSingleAd,
   getUserAds,
   getCompanyAds,
+  stopAd,
+  deleteAd,
 };
