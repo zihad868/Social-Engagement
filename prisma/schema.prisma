@@ -39,6 +39,12 @@ enum FriendStatus {
   REJECT
 }
 
+enum ShareType {
+  FRIEND
+  SOCIAL
+  LOCATION
+}
+
 // ---------------------------------------------------------
 //  MODEL
 // ---------------------------------------------------------
@@ -58,6 +64,7 @@ model User {
   interests   String?
   dataOfBirth String?
   gender      String?
+  coin        Float   @default(0)
 
   // Compnany 
   companyType String?
@@ -84,6 +91,8 @@ model User {
   bookmark              Bookmark[]
   follower              Followers[] @relation("UserFollowers")
   company               Followers[] @relation("CompanyFollowers")
+  sender                Share[]     @relation("Sender")
+  recever               Share[]     @relation("Recever")
 
   @@map("users")
 }
@@ -125,6 +134,7 @@ model Ad {
   likes     Like[]
   comments  Comments[]
   bookmark  Bookmark[]
+  share     Share[]
 
   @@map("ads")
 }
@@ -177,12 +187,19 @@ model Friend {
 }
 
 model Share {
-  id        String  @id @default(cuid())
-  senderId  String
-  receverId String?
-  adId      String
-  shareType String // Enum
-  value     Float
+  id          String    @id @default(cuid())
+  senderId    String
+  receverId   String
+  adId        String
+  shareType   ShareType
+  value       Float
+  category    String
+  description String
+  link        String?
+
+  serder  User @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  recever User @relation("Recever", fields: [receverId], references: [id], onDelete: Cascade)
+  ad      Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
