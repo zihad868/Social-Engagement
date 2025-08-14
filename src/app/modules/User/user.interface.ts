@@ -1,6 +1,6 @@
 export interface IUserUpdate {
   name?: string;
-  profileImage?: string;
+  image?: string;
   contactNumber?: string;
   address?: string;
   location?: string[];

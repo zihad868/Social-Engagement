@@ -99,13 +99,13 @@ const friendsHistory = async (userId: string) => {
       user1: {
         select: {
           name: true,
-          profileImage: true,
+          image: true,
         },
       },
       user2: {
         select: {
           name: true,
-          profileImage: true,
+          image: true,
         },
       },
     },
@@ -133,7 +133,7 @@ const friendsHistory = async (userId: string) => {
         select: {
           id: true,
           name: true,
-          profileImage: true,
+          image: true,
         },
       },
       //   user2: {

@@ -120,7 +120,7 @@ const getSingleAd = async (addId: string) => {
       user: {
         select: {
           name: true,
-          profileImage: true,
+          image: true,
         },
       },
       likes: {
@@ -128,7 +128,7 @@ const getSingleAd = async (addId: string) => {
           user: {
             select: {
               name: true,
-              profileImage: true,
+              image: true,
             },
           },
         },
@@ -138,7 +138,7 @@ const getSingleAd = async (addId: string) => {
           user: {
             select: {
               name: true,
-              profileImage: true,
+              image: true,
             },
           },
         },

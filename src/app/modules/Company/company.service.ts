@@ -22,7 +22,7 @@ const updateUserProfile = async (userId: string, payload: any) => {
     },
     data: {
       name: payload.name,
-      profileImage: payload.profileImage,
+      image: payload.image,
       contactNumber: payload.contactNumber,
       address: payload.address,
       location: payload.location,
@@ -32,7 +32,7 @@ const updateUserProfile = async (userId: string, payload: any) => {
     select: {
       name: true,
       email: true,
-      profileImage: true,
+      image: true,
       contactNumber: true,
       address: true,
       location: true,
@@ -55,7 +55,7 @@ const getCompanyId = async (companyId: string) => {
       id: true,
       name: true,
       email: true,
-      profileImage: true,
+      image: true,
       contactNumber: true,
       address: true,
       location: true,

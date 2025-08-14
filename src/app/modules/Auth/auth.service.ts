@@ -296,7 +296,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         data: {
           email: payload.email,
           role: payload.role,
-          profileImage: payload.profileImage,
+          image: payload.image,
           isVerified: true,
         },
       });
@@ -403,7 +403,7 @@ const getMyProfile = async (email: string) => {
       select: {
         name: true,
         email: true,
-        profileImage: true,
+        image: true,
         contactNumber: true,
         address: true,
         location: true,
@@ -424,7 +424,7 @@ const getMyProfile = async (email: string) => {
       select: {
         name: true,
         email: true,
-        profileImage: true,
+        image: true,
         contactNumber: true,
         address: true,
         location: true,

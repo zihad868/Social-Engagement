@@ -10,5 +10,5 @@ export interface IRegisterUser {
 export interface IGoogleLogin {
   email: string;
   role: UserRole;
-  profileImage?: string;
+  image?: string;
 }

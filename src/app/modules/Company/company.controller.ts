@@ -22,7 +22,7 @@ const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  profileImage = user.profileImage || "";
+  profileImage = user.image || "";
 
   if (req.file) {
     profileImage = `${process.env.BACKEND_IMAGE_URL}/profile/${req.file.filename}`;
