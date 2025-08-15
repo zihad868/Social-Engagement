@@ -7,6 +7,8 @@ import { shareController } from "./share.controller";
 
 const router = express.Router();
 
-router.post("/create", auth(UserRole.USER), shareController.createShare);
+router.post("/with-friend", auth(UserRole.USER), shareController.frienShare);
+router.post("/with-social", auth(UserRole.USER), shareController.socialShare);
+router.post("/redeem", auth(UserRole.USER), shareController.LocationRedeem);
 
 export const ShareRoutes = router;

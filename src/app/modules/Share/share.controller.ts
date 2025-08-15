@@ -8,16 +8,11 @@ import { paginationFields } from "../../../constants/pagination";
 import prisma from "../../../shared/prisma";
 import { ShareService } from "./share.service";
 
-const createShare = catchAsync(async (req: Request, res: Response) => {
+const frienShare = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  const { receiverId, adId, shareType } = req.body;
+  const { receiverId, adId } = req.body;
 
-  const result = await ShareService.createShare(
-    userId,
-    receiverId,
-    adId,
-    shareType
-  );
+  const result = await ShareService.frienShare(userId, adId, receiverId);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -27,4 +22,32 @@ const createShare = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const shareController = { createShare };
+const socialShare = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { adId } = req.body;
+
+  const result = await ShareService.socialShare(userId, adId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Create share successfully",
+    data: result,
+  });
+});
+
+const LocationRedeem = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { adId } = req.body;
+
+  const result = await ShareService.LocationRedeem(userId, adId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Create share successfully",
+    data: result,
+  });
+});
+
+export const shareController = { frienShare, socialShare, LocationRedeem };
