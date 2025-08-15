@@ -162,11 +162,65 @@ const getSingleAd = async (userId: string, addId: string) => {
   };
 };
 
+// const getAdLikes = async (userId: string, adId: string) => {
+//   const totalLikes = await prisma.like.findMany({
+//     where: {
+//       adId: adId,
+//     },
+//     select: {
+//       user: {
+//         select: {
+//           id: true,
+//           name: true,
+//           image: true,
+//         },
+//       },
+//     },
+//   });
+
+//   const likes = totalLikes.map((like) => ({
+//     id: like.user.id,
+//     name: like.user.name,
+//     image: like.user.image,
+//   }));
+
+//   const pendingReq = await prisma.friend.findMany({
+//     where: {
+//       user1Id: userId,
+//       status: "PENDING",
+//     },
+//     select: {
+//       id: true,
+//       user2: {
+//         select: {
+//           id: true,
+//           name: true,
+//           email: true,
+//           image: true,
+//         },
+//       },
+//     },
+//   });
+
+//   const friends = await prisma.friend.findMany({
+//     where: {
+//       OR: [{ user1Id: userId }, { user2Id: userId }],
+//       status: "ACCEPTED",
+//     },
+//   });
+
+//   return {
+//     likes,
+//     pendingReq,
+//     friends,
+//     userId,
+//   };
+// };
+
 const getAdLikes = async (userId: string, adId: string) => {
+  // 1️⃣ Get all users who liked the ad
   const totalLikes = await prisma.like.findMany({
-    where: {
-      adId: adId,
-    },
+    where: { adId },
     select: {
       user: {
         select: {
@@ -182,38 +236,56 @@ const getAdLikes = async (userId: string, adId: string) => {
     id: like.user.id,
     name: like.user.name,
     image: like.user.image,
+    status: null, // will determine next
+    friendRecordId: null, // for pending friends
   }));
 
+  // 2️⃣ Get pending friend requests sent by current user
   const pendingReq = await prisma.friend.findMany({
     where: {
       user1Id: userId,
       status: "PENDING",
     },
     select: {
-      id: true,
-      user2: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          image: true,
-        },
-      },
+      id: true, // Friend record ID
+      user2Id: true, // Pending friend user ID
     },
   });
 
+  // Convert to map for quick lookup
+  const pendingMap = new Map(pendingReq.map((p) => [p.user2Id, p.id]));
+
+  // 3️⃣ Get all friends
   const friends = await prisma.friend.findMany({
     where: {
       OR: [{ user1Id: userId }, { user2Id: userId }],
       status: "ACCEPTED",
     },
   });
+  const friendIds = friends.map((f) =>
+    f.user1Id === userId ? f.user2Id : f.user1Id
+  );
+
+  // 4️⃣ Merge info for frontend buttons
+  const finalLikes = likes.map((like) => {
+    if (friendIds.includes(like.id)) return { ...like, status: "FRIEND" };
+    if (pendingMap.has(like.id))
+      return {
+        ...like,
+        status: "PENDING",
+        friendRecordId: pendingMap.get(like.id),
+      };
+    if (like.id === userId) return { ...like, status: "ME" };
+    return { ...like, status: "ADD" };
+  });
 
   return {
-    likes,
-    pendingReq,
-    friends,
-    userId,
+    success: true,
+    message: "Retrieved ad likes successfully",
+    data: {
+      totalLikes: finalLikes.length,
+      likes: finalLikes,
+    },
   };
 };
 
