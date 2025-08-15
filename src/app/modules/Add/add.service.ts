@@ -162,14 +162,15 @@ const getSingleAd = async (userId: string, addId: string) => {
   };
 };
 
-const getAdLikes = async (adId: string) => {
-  const likes = await prisma.like.findMany({
+const getAdLikes = async (userId: string, adId: string) => {
+  const totalLikes = await prisma.like.findMany({
     where: {
       adId: adId,
     },
     select: {
       user: {
         select: {
+          id: true,
           name: true,
           image: true,
         },
@@ -177,8 +178,42 @@ const getAdLikes = async (adId: string) => {
     },
   });
 
+  const likes = totalLikes.map((like) => ({
+    id: like.user.id,
+    name: like.user.name,
+    image: like.user.image,
+  }));
+
+  const pendingReq = await prisma.friend.findMany({
+    where: {
+      user1Id: userId,
+      status: "PENDING",
+    },
+    select: {
+      id: true,
+      user2: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+        },
+      },
+    },
+  });
+
+  const friends = await prisma.friend.findMany({
+    where: {
+      OR: [{ user1Id: userId }, { user2Id: userId }],
+      status: "ACCEPTED",
+    },
+  });
+
   return {
     likes,
+    pendingReq,
+    friends,
+    userId,
   };
 };
 

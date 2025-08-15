@@ -198,7 +198,7 @@ model Share {
   link        String?
   rewards     Boolean   @default(false)
 
-  serder  User  @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  sender  User  @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
   recever User? @relation("Recever", fields: [receiverId], references: [id], onDelete: Cascade)
   ad      Ad    @relation(fields: [adId], references: [id], onDelete: Cascade)
 

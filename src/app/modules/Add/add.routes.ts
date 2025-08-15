@@ -13,8 +13,8 @@ const fileUpload = upload.single("file");
 router.get("/user-ads", auth(), AdController.getUserAds); // user
 router.get("/compnany-ads", auth(UserRole.COMPANY), AdController.getCompanyAds); // Company
 router.get("/single/:id", auth(), AdController.getSingleAd);
-router.get("/:id/comments", AdController.getAdComments);
-router.get("/:id/likes", AdController.getAdLikes);
+router.get("/:id/comments", auth(), AdController.getAdComments);
+router.get("/:id/likes", auth(), AdController.getAdLikes);
 
 router.post(
   "/create",

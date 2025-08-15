@@ -133,9 +133,10 @@ const deleteAd = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAdLikes = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
   const adId = req.params.id;
 
-  const ad = await AddService.getAdLikes(adId);
+  const ad = await AddService.getAdLikes(userId, adId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
