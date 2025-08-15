@@ -5,32 +5,26 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma, ShareType } from "@prisma/client";
 
-const getDistanceInMeters = (
-  coord1: [number, number],
-  coord2: [number, number]
+const EARTH_RADIUS_KM = 6371;
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
 ): number => {
-  const [lat1, lon1] = coord1;
-  const [lat2, lon2] = coord2;
-
-  console.log(coord1);
-  console.log(coord2);
-
-  const R = 6371000; // Earth radius in meters
   const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+  // console.log("user: ", lat1, lon1);
+  // console.log("Post: ", lat2, lon2);
 
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
 
   const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
 
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-  return R * c; // Distance in meters
+  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
 const frienShare = async (
@@ -292,85 +286,85 @@ const LocationRedeem = async (senderId: string, adId: string) => {
 
     // return share;
 
-    console.log("Ad location: ", ad.location);
-    console.log("User location: ", user.location);
-
-    if (
-      Array.isArray(ad.location) &&
-      ad.location.length === 2 &&
-      Array.isArray(user.location) &&
-      user.location.length === 2
-    ) {
-      const adLocation = ad.location as [number, number];
-      const userLocation = user.location as [number, number];
-
-      const distance = getDistanceInMeters(adLocation, userLocation);
-
-      if (distance <= 200) {
-        console.log("Ad:");
-        return `location match ${distance}`;
-      } else {
-        console.log(`Not matching location ${distance}`);
-        return null; // Too far
-      }
-    } else {
-      console.log("Invalid location data");
-      return null;
-    }
-
     return ad;
   }
 
-  const redeem = await prisma.$transaction(async (TX) => {
-    const share = await TX.share.create({
-      data: {
-        senderId: senderId,
-        adId: adId,
-        shareType: "LOCATION",
-        value: ad.socialShare,
-        category: ad.category,
-        description: ad.description,
-        link: `Link to single ad ${ad.id}`,
-        rewards: true,
-      },
-    });
+  if (
+    Array.isArray(ad.location) &&
+    ad.location.length === 2 &&
+    Array.isArray(user.location) &&
+    user.location.length === 2
+  ) {
+    const adLocation = ad.location as [number, number];
+    const userLocation = user.location as [number, number];
 
-    const earnCoin = await TX.user.update({
-      where: {
-        id: senderId,
-      },
-      data: {
-        coin: {
-          increment: ad.checkLocation,
-        },
-      },
-      select: {
-        coin: true,
-      },
-    });
+    const distance = calculateDistance(
+      userLocation[0],
+      userLocation[1],
+      adLocation[0],
+      adLocation[1]
+    );
 
-    const decrementBudget = await TX.ad.update({
-      where: {
-        id: ad.id,
-      },
-      data: {
-        budget: {
-          decrement: ad.checkLocation,
-        },
-      },
-      select: {
-        budget: true,
-      },
-    });
+    if (distance <= 80) {
+      const redeem = await prisma.$transaction(async (TX) => {
+        const share = await TX.share.create({
+          data: {
+            senderId: senderId,
+            adId: adId,
+            shareType: "LOCATION",
+            value: ad.socialShare,
+            category: ad.category,
+            description: ad.description,
+            link: `Link to single ad ${ad.id}`,
+            rewards: true,
+          },
+        });
 
-    return {
-      share,
-      earnCoin,
-      decrementBudget,
-    };
-  });
+        const earnCoin = await TX.user.update({
+          where: {
+            id: senderId,
+          },
+          data: {
+            coin: {
+              increment: ad.checkLocation,
+            },
+          },
+          select: {
+            coin: true,
+          },
+        });
 
-  return redeem;
+        const decrementBudget = await TX.ad.update({
+          where: {
+            id: ad.id,
+          },
+          data: {
+            budget: {
+              decrement: ad.checkLocation,
+            },
+          },
+          select: {
+            budget: true,
+          },
+        });
+
+        return {
+          share,
+          earnCoin,
+          decrementBudget,
+        };
+      });
+
+      return redeem;
+    } else {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "Your location is outside the required range"
+      );
+    }
+  } else {
+    throw new ApiError(httpStatus.CONFLICT, "Invalid location data");
+  }
 };
 
 export const ShareService = { frienShare, socialShare, LocationRedeem };
