@@ -88,9 +88,23 @@ const deleteComment = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const wallet = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const result = await UserService.wallet(userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Retrive wallet sucessfully",
+    data: result,
+  });
+});
+
 export const UserController = {
   updateUserProfile,
   createLike,
   createComment,
   deleteComment,
+  wallet,
 };

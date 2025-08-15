@@ -154,9 +154,33 @@ const deleteComment = async (commentId: string, userId: string) => {
   return { message: "Comment deleted successfully" };
 };
 
+const wallet = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { coin: true }, // only fetch coin field
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const share = await prisma.share.findMany({
+    where: {
+      senderId: userId,
+      rewards: true,
+    },
+  });
+
+  return {
+    coin: user.coin,
+    share,
+  };
+};
+
 export const UserService = {
   updateUserProfile,
   createLike,
   createComment,
   deleteComment,
+  wallet,
 };

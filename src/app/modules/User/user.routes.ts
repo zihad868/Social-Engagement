@@ -10,6 +10,8 @@ const router = express.Router();
 const upload = multer({ storage: createStorage("profile") });
 const fileUpload = upload.single("file");
 
+router.get("/wallet", auth(), UserController.wallet);
+
 router.post("/like/:adId", auth(), UserController.createLike);
 router.post("/comment/:adId", auth(), UserController.createComment);
 
