@@ -91,7 +91,7 @@ const updateAdd = async (
   return updatedAdd;
 };
 
-const getSingleAd = async (addId: string) => {
+const getSingleAd = async (userId: string, addId: string) => {
   const ad = await prisma.ad.findUnique({
     where: { id: addId },
     select: {
@@ -123,26 +123,30 @@ const getSingleAd = async (addId: string) => {
           image: true,
         },
       },
-      likes: {
-        select: {
-          user: {
-            select: {
-              name: true,
-              image: true,
-            },
-          },
-        },
-      },
-      comments: {
-        select: {
-          user: {
-            select: {
-              name: true,
-              image: true,
-            },
-          },
-        },
-      },
+    },
+  });
+
+  const frientShare = await prisma.share.findFirst({
+    where: {
+      senderId: userId,
+      shareType: "FRIEND",
+      rewards: true,
+    },
+  });
+
+  const socialShare = await prisma.share.findFirst({
+    where: {
+      senderId: userId,
+      shareType: "SOCIAL",
+      rewards: true,
+    },
+  });
+
+  const redeem = await prisma.share.findFirst({
+    where: {
+      senderId: userId,
+      shareType: "LOCATION",
+      rewards: true,
     },
   });
 
@@ -150,7 +154,52 @@ const getSingleAd = async (addId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Add not found");
   }
 
-  return { ad };
+  return {
+    ad,
+    isFriendShare: !!frientShare,
+    isSocialShare: !!socialShare,
+    isRedeem: !!redeem,
+  };
+};
+
+const getAdLikes = async (adId: string) => {
+  const likes = await prisma.like.findMany({
+    where: {
+      adId: adId,
+    },
+    select: {
+      user: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
+  });
+
+  return {
+    likes,
+  };
+};
+
+const getAdComments = async (adId: string) => {
+  const comments = await prisma.comments.findMany({
+    where: {
+      adId: adId,
+    },
+    select: {
+      user: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
+  });
+
+  return {
+    comments,
+  };
 };
 
 // const getUserAds = async (
@@ -459,6 +508,8 @@ export const AddService = {
   createAdd,
   updateAdd,
   getSingleAd,
+  getAdLikes,
+  getAdComments,
   getUserAds,
   getCompanyAds,
   stopAd,

@@ -61,15 +61,16 @@ const updateAd = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getSingleAd = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
   const addId = req.params.id;
 
-  const ad = await AddService.getSingleAd(addId);
+  const ad = await AddService.getSingleAd(userId, addId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Ad retrieved successfully",
-    data: ad.ad,
+    data: ad,
   });
 });
 
@@ -131,10 +132,38 @@ const deleteAd = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAdLikes = catchAsync(async (req: Request, res: Response) => {
+  const adId = req.params.id;
+
+  const ad = await AddService.getAdLikes(adId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Retrive ad likes successfully",
+    data: ad,
+  });
+});
+
+const getAdComments = catchAsync(async (req: Request, res: Response) => {
+  const adId = req.params.id;
+
+  const ad = await AddService.getAdComments(adId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Retrive ad comments successfully",
+    data: ad,
+  });
+});
+
 export const AdController = {
   createAd,
   updateAd,
   getSingleAd,
+  getAdLikes,
+  getAdComments,
   getUserAds,
   getCompanyAds,
   stopAd,
