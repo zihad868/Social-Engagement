@@ -34,13 +34,19 @@ const createUserNotification = async (
   };
 };
 
-const createCompanyNotification = async (payload: ICompanyNotification) => {
-  const notification = await prisma.companyNotification.create({
+const createCompanyNotification = async (
+  tx: Prisma.TransactionClient,
+  companyId: string,
+  senderId: string,
+  adId: string,
+  link: string
+) => {
+  const notification = await tx.companyNotification.create({
     data: {
-      companyId: payload.companyId,
-      senderId: payload.senderId,
-      adId: payload.adId,
-      link: payload.link,
+      companyId: companyId,
+      senderId: senderId,
+      adId: adId,
+      link: link,
     },
   });
 

@@ -92,7 +92,7 @@ const frienShare = async (
         },
       });
 
-      const notification = await NotificationService.createUserNotification(
+      const userNotification = await NotificationService.createUserNotification(
         TX,
         sender?.id || "",
         receiver?.id || "",
@@ -104,9 +104,19 @@ const frienShare = async (
         ad.category
       );
 
+      const companyNotification =
+        await NotificationService.createCompanyNotification(
+          TX,
+          ad.userId,
+          sender?.id || "",
+          ad.id,
+          `Link to specific add`
+        );
+
       return {
         share,
-        notification,
+        userNotification,
+        companyNotification,
       };
     });
 
@@ -158,7 +168,7 @@ const frienShare = async (
       },
     });
 
-    const notification = await NotificationService.createUserNotification(
+    const userNotification = await NotificationService.createUserNotification(
       TX,
       sender?.id || "",
       receiver?.id || "",
@@ -170,11 +180,21 @@ const frienShare = async (
       ad.category
     );
 
+    const companyNotification =
+      await NotificationService.createCompanyNotification(
+        TX,
+        ad.userId,
+        sender?.id || "",
+        ad.id,
+        `Link to specific ad ${ad.id}`
+      );
+
     return {
       share,
       earnCoin,
       decrementBudget,
-      notification,
+      userNotification,
+      companyNotification,
     };
   });
 
