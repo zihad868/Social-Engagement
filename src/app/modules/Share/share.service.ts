@@ -101,7 +101,8 @@ const frienShare = async (
         "SHARE",
         "",
         ad.id,
-        ad.category
+        ad.category,
+        sender?.fcmToken || ""
       );
 
       const companyNotification =
@@ -110,7 +111,8 @@ const frienShare = async (
           ad.userId,
           sender?.id || "",
           ad.id,
-          `Link to specific add`
+          `Link to specific add`,
+          company.fcmToken || ""
         );
 
       return {
@@ -177,7 +179,8 @@ const frienShare = async (
       "SHARE",
       "",
       ad.id,
-      ad.category
+      ad.category,
+      sender?.fcmToken || ""
     );
 
     const companyNotification =
@@ -186,7 +189,8 @@ const frienShare = async (
         ad.userId,
         sender?.id || "",
         ad.id,
-        `Link to specific ad ${ad.id}`
+        `Link to specific ad ${ad.id}`,
+        company.fcmToken || ""
       );
 
     return {

@@ -4,6 +4,7 @@ import {
   ICompanyNotification,
   IUserNotification,
 } from "./notificaton.interface";
+import admin from "../../../helpars/firebase/firebase";
 
 const createUserNotification = async (
   tx: Prisma.TransactionClient,
@@ -14,7 +15,8 @@ const createUserNotification = async (
   notificationType: NotificationType,
   reqId?: string,
   adId?: string,
-  category?: string
+  category?: string,
+  fcmToken?: string
 ) => {
   const notification = await tx.userNotification.create({
     data: {
@@ -29,9 +31,45 @@ const createUserNotification = async (
     },
   });
 
-  return {
-    notification,
+  if (!fcmToken) {
+    console.log("Fcm token null");
+    return {
+      message: "Fcm token null",
+      notification,
+    }; // safer than bare return
+  }
+
+  const message = {
+    notification: {
+      title: "",
+      body: "",
+    },
+    data: {
+      userId: receiverId,
+    },
+    android: {
+      notification: {
+        channelId: "default_channel", // ✅ camelCase
+        sound: "notification_sound", // ✅ no extension
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff", // ✅ with extension for iOS
+        },
+      },
+    },
+    token: fcmToken,
   };
+
+  try {
+    await admin.messaging().send(message);
+    return notification;
+  } catch (error) {
+    console.error("FCM send error:", error); // ✅ log the error
+    return notification;
+  }
 };
 
 const createCompanyNotification = async (
@@ -39,7 +77,8 @@ const createCompanyNotification = async (
   companyId: string,
   senderId: string,
   adId: string,
-  link: string
+  link: string,
+  fcmToken: string
 ) => {
   const notification = await tx.companyNotification.create({
     data: {
@@ -50,9 +89,45 @@ const createCompanyNotification = async (
     },
   });
 
-  return {
-    notification,
+  if (!fcmToken) {
+    console.log("Fcm token null");
+    return {
+      message: "Fcm token null",
+      notification,
+    };
+  }
+
+  const message = {
+    notification: {
+      title: "",
+      body: "",
+    },
+    data: {
+      senderId: senderId,
+    },
+    android: {
+      notification: {
+        channelId: "default_channel", // ✅ camelCase
+        sound: "notification_sound", // ✅ no extension
+      },
+    },
+    apns: {
+      payload: {
+        aps: {
+          sound: "notification_sound.aiff", // ✅ with extension for iOS
+        },
+      },
+    },
+    token: fcmToken,
   };
+
+  try {
+    await admin.messaging().send(message);
+    return notification;
+  } catch (error) {
+    console.error("FCM send error:", error); // ✅ log the error
+    return notification;
+  }
 };
 
 export const NotificationService = {
