@@ -45,6 +45,11 @@ enum ShareType {
   LOCATION
 }
 
+enum NotificationType {
+  AD
+  FRIEND
+}
+
 // ---------------------------------------------------------
 //  MODEL
 // ---------------------------------------------------------
@@ -83,16 +88,20 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ads                   Ad[]
-  likes                 Like[]
-  comments              Comments[]
-  sentFriendRequest     Friend[]    @relation("SentFriendRequest")
-  receivedFriendRequest Friend[]    @relation("ReceivedFriendRequest")
-  bookmark              Bookmark[]
-  follower              Followers[] @relation("UserFollowers")
-  company               Followers[] @relation("CompanyFollowers")
-  sender                Share[]     @relation("Sender")
-  recever               Share[]     @relation("Recever")
+  ads                     Ad[]
+  likes                   Like[]
+  comments                Comments[]
+  sentFriendRequest       Friend[]              @relation("SentFriendRequest")
+  receivedFriendRequest   Friend[]              @relation("ReceivedFriendRequest")
+  bookmark                Bookmark[]
+  follower                Followers[]           @relation("UserFollowers")
+  company                 Followers[]           @relation("CompanyFollowers")
+  sender                  Share[]               @relation("Sender")
+  recever                 Share[]               @relation("Recever")
+  sentNotifications       UserNotification[]    @relation("UserSentNotifications")
+  receivedNotifications   UserNotification[]    @relation("UserReceivedNotifications")
+  sendComNotifications    CompanyNotification[] @relation("SendComNotifications")
+  receiveComNotifications CompanyNotification[] @relation("ReceiveComNotifications")
 
   @@map("users")
 }
@@ -129,12 +138,13 @@ model Ad {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  likes     Like[]
-  comments  Comments[]
-  bookmark  Bookmark[]
-  share     Share[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  likes             Like[]
+  comments          Comments[]
+  bookmark          Bookmark[]
+  share             Share[]
+  userNotifications UserNotification[]
 
   @@map("ads")
 }
@@ -235,4 +245,35 @@ model Followers {
 
   @@unique([userId, companyId])
   @@map("followers")
+}
+
+model UserNotification {
+  id               String           @id @default(cuid())
+  senderId         String
+  receiverId       String
+  senderName       String
+  senderImage      String
+  notificationType NotificationType
+  reqId            String?
+  adId             String?
+  adName           String?
+
+  sender   User @relation("UserSentNotifications", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("UserReceivedNotifications", fields: [receiverId], references: [id], onDelete: Cascade)
+  ad       Ad?  @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@map("userNotifications")
+}
+
+model CompanyNotification {
+  id        String @id @default(cuid())
+  companyId String
+  senderId  String
+  adId      String
+  link      String
+
+  sender  User @relation("SendComNotifications", fields: [senderId], references: [id], onDelete: Cascade)
+  recever User @relation("ReceiveComNotifications", fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("companyNotifications")
 }
