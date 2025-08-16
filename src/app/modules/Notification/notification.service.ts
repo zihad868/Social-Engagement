@@ -5,6 +5,8 @@ import {
   IUserNotification,
 } from "./notificaton.interface";
 import admin from "../../../helpars/firebase/firebase";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import { paginationHelpers } from "../../../helpars/paginationHelper";
 
 const createUserNotification = async (
   tx: Prisma.TransactionClient,
@@ -130,7 +132,61 @@ const createCompanyNotification = async (
   }
 };
 
+const userNotification = async (
+  userId: string,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
+  const notification = await prisma.userNotification.findMany({
+    where: {
+      receiverId: userId,
+    },
+    skip,
+    take: limit,
+  });
+
+  const total = await prisma.userNotification.count({
+    where: {
+      senderId: userId,
+    },
+  });
+
+  return {
+    meta: { page, limit, total },
+    notification,
+  };
+};
+
+const CompanyNotification = async (
+  companyId: string,
+  options: IPaginationOptions
+) => {
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
+  const notification = await prisma.companyNotification.findMany({
+    where: {
+      companyId: companyId,
+    },
+    skip,
+    take: limit,
+  });
+
+  const total = await prisma.companyNotification.count({
+    where: {
+      senderId: companyId,
+    },
+  });
+
+  return {
+    meta: { page, limit, total },
+    notification,
+  };
+};
+
 export const NotificationService = {
   createUserNotification,
   createCompanyNotification,
+  userNotification,
+  CompanyNotification,
 };

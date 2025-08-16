@@ -8,6 +8,7 @@ import { FriendRoutes } from "../modules/Friend/friend.routes";
 import { BookmarkRoutes } from "../modules/Bookmark/bookmark.routes";
 import { FollowerRoutes } from "../modules/Followers/followers.routes";
 import { ShareRoutes } from "../modules/Share/share.routes";
+import { NotificationRoutes } from "../modules/Notification/notification.routes";
 
 const router = express.Router();
 
@@ -43,6 +44,10 @@ const moduleRoutes = [
   {
     path: "/share",
     route: ShareRoutes,
+  },
+  {
+    path: "/notification",
+    route: NotificationRoutes,
   },
 ];
 
