@@ -1,20 +1,31 @@
+import { NotificationType, Prisma } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import {
   ICompanyNotification,
   IUserNotification,
 } from "./notificaton.interface";
 
-const createUserNotification = async (payload: IUserNotification) => {
-  const notification = prisma.userNotification.create({
+const createUserNotification = async (
+  tx: Prisma.TransactionClient,
+  senderId: string,
+  receiverId: string,
+  senderName: string,
+  senderImage: string,
+  notificationType: NotificationType,
+  reqId?: string,
+  adId?: string,
+  category?: string
+) => {
+  const notification = await tx.userNotification.create({
     data: {
-      senderId: payload.senderId,
-      receiverId: payload.receiverId,
-      senderName: payload.senderName,
-      senderImage: payload.senderImage,
-      notificationType: payload.notificationType,
-      reqId: payload.reqId,
-      adId: payload.adId,
-      adName: payload.adName,
+      senderId: senderId,
+      receiverId: receiverId,
+      senderName: senderName,
+      senderImage: senderImage,
+      notificationType: notificationType,
+      reqId: reqId,
+      adId: adId,
+      category: category,
     },
   });
 

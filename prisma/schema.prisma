@@ -47,7 +47,7 @@ enum ShareType {
 
 enum NotificationType {
   AD
-  FRIEND
+  SHARE
 }
 
 // ---------------------------------------------------------
@@ -257,7 +257,7 @@ model UserNotification {
   notificationType NotificationType
   reqId            String?
   adId             String?
-  adName           String?
+  category         String?
 
   sender   User @relation("UserSentNotifications", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("UserReceivedNotifications", fields: [receiverId], references: [id], onDelete: Cascade)

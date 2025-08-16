@@ -4,6 +4,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma, ShareType } from "@prisma/client";
+import { NotificationService } from "../Notification/notification.service";
 
 const EARTH_RADIUS_KM = 6371;
 const calculateDistance = (
@@ -32,6 +33,22 @@ const frienShare = async (
   adId: string,
   receiverId: string
 ) => {
+  const sender = await prisma.user.findUnique({
+    where: {
+      id: senderId,
+    },
+  });
+
+  const receiver = await prisma.user.findUnique({
+    where: {
+      id: receiverId,
+    },
+  });
+
+  if (!sender && !receiver) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sender or recever not found");
+  }
+
   const ad = await prisma.ad.findUnique({
     where: {
       id: adId,
@@ -61,21 +78,41 @@ const frienShare = async (
   });
 
   if (existShare) {
-    // const share = await prisma.share.create({
-    //   data: {
-    //     senderId: senderId,
-    //     receiverId: receiverId || "",
-    //     adId: adId,
-    //     shareType: shareType,
-    //     value: ad.friendShare,
-    //     category: ad.category,
-    //     description: ad.description,
-    //     link: `Link to single ad ${ad.id}`,
-    //   },
-    // });
+    const friendShare = await prisma.$transaction(async (TX) => {
+      const share = await prisma.share.create({
+        data: {
+          senderId: senderId,
+          receiverId: receiverId || "",
+          adId: adId,
+          shareType: "FRIEND",
+          value: ad.friendShare,
+          category: ad.category,
+          description: ad.description,
+          link: `Link to single ad ${ad.id}`,
+        },
+      });
 
-    // return share;
-    return;
+      const notification = await NotificationService.createUserNotification(
+        TX,
+        sender?.id || "",
+        receiver?.id || "",
+        sender?.name || "",
+        sender?.image || "",
+        "SHARE",
+        "",
+        ad.id,
+        ad.category
+      );
+
+      return {
+        share,
+        notification,
+      };
+    });
+
+    return {
+      friendShare,
+    };
   }
 
   const friendShare = await prisma.$transaction(async (TX) => {
@@ -121,10 +158,23 @@ const frienShare = async (
       },
     });
 
+    const notification = await NotificationService.createUserNotification(
+      TX,
+      sender?.id || "",
+      receiver?.id || "",
+      sender?.name || "",
+      sender?.image || "",
+      "SHARE",
+      "",
+      ad.id,
+      ad.category
+    );
+
     return {
       share,
       earnCoin,
       decrementBudget,
+      notification,
     };
   });
 
