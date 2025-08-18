@@ -71,6 +71,7 @@ const registerAccount = async (payload: IRegisterUser) => {
       return {
         id: user.id,
         email: user.email,
+        role: user.role,
         message: "OTP sent! Please verify your email to complete registration.",
       };
     },
@@ -243,6 +244,7 @@ const loginUser = async (
     return {
       id: userData.id,
       email: userData.email,
+      role: userData.role,
       message: "OTP sent! Please verify your email",
     };
   } else {
@@ -279,6 +281,7 @@ const loginUser = async (
     return {
       accessToken,
       refreshToken,
+      role: userData.role,
     };
   }
 };
@@ -334,12 +337,14 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       return {
         accessToken,
         refreshToken,
+        role: newUser.role,
       };
     });
 
     return {
       accessToken: user.accessToken,
       refreshToken: user.refreshToken,
+      role: user.role,
     };
   } else {
     const accessToken = jwtHelpers.generateToken(
@@ -375,6 +380,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
     return {
       accessToken,
       refreshToken,
+      role: userData.role,
     };
   }
 };
