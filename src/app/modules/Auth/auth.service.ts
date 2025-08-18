@@ -52,7 +52,8 @@ const registerAccount = async (payload: IRegisterUser) => {
     async (tx) => {
       //  await tx.$executeRaw`SET statement_timeout = 80000`;
 
-      const randomOtp = Math.floor(100000 + Math.random() * 9000).toString();
+      const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+
       const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
       const user = await tx.user.create({
