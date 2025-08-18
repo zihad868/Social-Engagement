@@ -74,6 +74,7 @@ const registerAccount = async (payload: IRegisterUser) => {
         id: user.id,
         email: user.email,
         role: user.role,
+        profileCompleted: user.profileCompleted,
         message: "OTP sent! Please verify your email to complete registration.",
       };
     },
@@ -148,6 +149,8 @@ const verifyUserByOTP = async (email: string, otp: string) => {
   return {
     accessToken,
     refreshToken,
+    role: user.role,
+    profileCompleted: user.profileCompleted,
   };
 };
 
@@ -247,6 +250,7 @@ const loginUser = async (
       id: userData.id,
       email: userData.email,
       role: userData.role,
+      profileCompleted: userData.profileCompleted,
       message: "OTP sent! Please verify your email",
     };
   } else {
@@ -284,6 +288,7 @@ const loginUser = async (
       accessToken,
       refreshToken,
       role: userData.role,
+      profileCompleted: userData.profileCompleted,
     };
   }
 };
@@ -340,6 +345,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         accessToken,
         refreshToken,
         role: newUser.role,
+        profileCompleted: newUser.profileCompleted,
       };
     });
 
@@ -347,6 +353,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       accessToken: user.accessToken,
       refreshToken: user.refreshToken,
       role: user.role,
+      profileCompleted: user.profileCompleted,
     };
   } else {
     const accessToken = jwtHelpers.generateToken(
@@ -383,6 +390,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       accessToken,
       refreshToken,
       role: userData.role,
+      profileCompleted: userData.profileCompleted,
     };
   }
 };
@@ -418,6 +426,7 @@ const getMyProfile = async (email: string) => {
         interests: true,
         dataOfBirth: true,
         gender: true,
+        profileCompleted: true,
       },
     });
 
@@ -456,7 +465,7 @@ const forgetPassword = async (email: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
   const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
   await prisma.user.update({

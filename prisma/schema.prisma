@@ -55,16 +55,17 @@ enum NotificationType {
 // ---------------------------------------------------------
 
 model User {
-  id            String   @id @default(cuid())
-  name          String?
-  email         String   @unique
-  password      String?
-  provider      Provider @default(EMAIL)
-  image         String?
-  contactNumber String?
-  address       String?
-  location      Json?
-  fcmToken      String?
+  id               String   @id @default(cuid())
+  name             String?
+  email            String   @unique
+  password         String?
+  provider         Provider @default(EMAIL)
+  image            String?
+  contactNumber    String?
+  address          String?
+  location         Json?
+  fcmToken         String?
+  profileCompleted Boolean  @default(false)
 
   // User 
   interests   String?
