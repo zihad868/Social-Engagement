@@ -53,8 +53,9 @@ const registerAccount = async (payload: IRegisterUser) => {
       //  await tx.$executeRaw`SET statement_timeout = 80000`;
 
       const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
-
       const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+
+      console.log("OTP", randomOtp);
 
       const user = await tx.user.create({
         data: {
@@ -225,7 +226,7 @@ const loginUser = async (
   }
 
   if (userData?.isVerified === false) {
-    const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
     const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
     await prisma.user.update({
