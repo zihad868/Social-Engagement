@@ -1,9 +1,10 @@
-export interface IAdd {
+export interface IUserCompany {
   name?: string;
-  profileImage?: string;
+  image?: string;
   contactNumber?: string;
   address?: string;
   location?: string[];
+  profileCompleted?: boolean;
   companyType?: string;
   webSite?: string;
 }

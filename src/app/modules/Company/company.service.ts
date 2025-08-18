@@ -4,8 +4,9 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma } from "@prisma/client";
+import { IUserCompany } from "./company.interface";
 
-const updateUserProfile = async (userId: string, payload: any) => {
+const updateUserProfile = async (userId: string, payload: IUserCompany) => {
   const user = await prisma.user.findUnique({
     where: {
       id: userId,
@@ -28,6 +29,7 @@ const updateUserProfile = async (userId: string, payload: any) => {
       location: payload.location,
       companyType: payload.companyType,
       webSite: payload.webSite,
+      profileCompleted: payload.profileCompleted,
     },
     select: {
       name: true,
@@ -36,6 +38,7 @@ const updateUserProfile = async (userId: string, payload: any) => {
       contactNumber: true,
       address: true,
       location: true,
+      profileCompleted: true,
       companyType: true,
       webSite: true,
     },

@@ -7,4 +7,5 @@ export interface IUserUpdate {
   interests?: string;
   dataOfBirth?: string;
   gender?: string;
+  profileCompleted?: boolean;
 }

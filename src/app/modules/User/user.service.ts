@@ -20,6 +20,7 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       interests: payload.interests,
       dataOfBirth: payload.dataOfBirth,
       gender: payload.gender,
+      profileCompleted: payload.profileCompleted,
     },
     select: {
       name: true,
@@ -31,6 +32,7 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       interests: true,
       dataOfBirth: true,
       gender: true,
+      profileCompleted: true,
     },
   });
 
