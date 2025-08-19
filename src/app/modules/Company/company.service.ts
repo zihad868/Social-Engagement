@@ -36,6 +36,7 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
     data: {
       name: payload.name,
       image: payload.image,
+      description: payload.description,
       contactNumber: payload.contactNumber,
       address: payload.address,
       location: payload.location,
@@ -48,6 +49,7 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
       name: true,
       email: true,
       image: true,
+      description: true,
       contactNumber: true,
       address: true,
       location: true,
@@ -111,14 +113,14 @@ const getCompanyId = async (
     take: limit,
   });
 
-  const userFllow = await prisma.followers.findFirst({
+  const userFollow = await prisma.followers.findFirst({
     where: {
       userId: userId,
       companyId: companyId,
     },
   });
 
-  return { meta: { page, limit, total }, company, ad, follow: !!userFllow };
+  return { meta: { page, limit, total }, company, ad, follow: !!userFollow };
 };
 
 const companyDashboard = async (userId: string) => {

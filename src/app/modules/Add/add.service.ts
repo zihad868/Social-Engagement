@@ -498,6 +498,7 @@ const getUserAds = async (
       description: true,
       content: true,
       location: true,
+      locationName: true,
       website: true,
       cta: true,
       friendShare: true,
