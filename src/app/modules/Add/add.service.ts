@@ -478,6 +478,38 @@ const getUserAds = async (
 
   let ads = await prisma.ad.findMany({
     where: whereConditions,
+    select: {
+      id: true,
+      category: true,
+      description: true,
+      content: true,
+      location: true,
+      website: true,
+      cta: true,
+      friendShare: true,
+      socialShare: true,
+      checkLocation: true,
+      totalShare: true,
+      storePurchase: true,
+      budget: true,
+      startDate: true,
+      endDate: true,
+      age: true,
+      likeCount: true,
+      commentCount: true,
+      shareCount: true,
+      viewCount: true,
+      friendShareCnt: true,
+      socialShareCnt: true,
+      checkLocationCnt: true,
+      createdAt: true,
+      user: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
 
