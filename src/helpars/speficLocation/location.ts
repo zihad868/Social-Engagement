@@ -6,7 +6,10 @@ export const getLocationNameFromCoordinates = async (
 ): Promise<string> => {
   try {
     const response = await axios(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`,
+      {
+        timeout: 10000,
+      }
     );
 
     if (!response) {
