@@ -308,6 +308,7 @@ const getAdComments = async (adId: string) => {
       adId: adId,
     },
     select: {
+      comments: true,
       user: {
         select: {
           name: true,
