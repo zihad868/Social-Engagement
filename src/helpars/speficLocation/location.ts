@@ -8,6 +8,9 @@ export const getLocationNameFromCoordinates = async (
     const response = await axios(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`,
       {
+        headers: {
+          "User-Agent": "http://172.252.13.76:8000/1.0",
+        },
         timeout: 10000,
       }
     );
