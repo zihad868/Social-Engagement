@@ -63,7 +63,11 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
   };
 };
 
-const getCompanyId = async (companyId: string, options: IPaginationOptions) => {
+const getCompanyId = async (
+  companyId: string,
+  userId: string,
+  options: IPaginationOptions
+) => {
   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
   const company = await prisma.user.findUnique({
@@ -75,6 +79,7 @@ const getCompanyId = async (companyId: string, options: IPaginationOptions) => {
       name: true,
       email: true,
       image: true,
+      description: true,
       contactNumber: true,
       address: true,
       location: true,
@@ -106,7 +111,14 @@ const getCompanyId = async (companyId: string, options: IPaginationOptions) => {
     take: limit,
   });
 
-  return { meta: { page, limit, total }, company, ad };
+  const userFllow = await prisma.followers.findFirst({
+    where: {
+      userId: userId,
+      companyId: companyId,
+    },
+  });
+
+  return { meta: { page, limit, total }, company, ad, follow: !!userFllow };
 };
 
 const companyDashboard = async (userId: string) => {

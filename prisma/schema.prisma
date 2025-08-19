@@ -78,6 +78,7 @@ model User {
   companyType String?
   webSite     String?
   followers   Int     @default(0)
+  description String?
 
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)

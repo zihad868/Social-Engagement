@@ -15,7 +15,7 @@ router.get(
   auth(UserRole.COMPANY),
   CompanyController.companyDashboard
 );
-router.get("/:companyId", CompanyController.getCompanyId); // Single company by id
+router.get("/:companyId", auth(), CompanyController.getCompanyId); // Single company by id
 
 router.patch(
   "/update-profile",

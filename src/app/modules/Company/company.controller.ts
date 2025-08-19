@@ -46,10 +46,11 @@ const updateUserProfile = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getCompanyId = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
   const companyId = req.params.companyId;
   const options = pick(req.query, paginationFields);
 
-  const company = await CompanyService.getCompanyId(companyId, options);
+  const company = await CompanyService.getCompanyId(companyId, userId, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
