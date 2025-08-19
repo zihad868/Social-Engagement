@@ -1,17 +1,19 @@
+import axios from "axios";
+
 export const getLocationNameFromCoordinates = async (
   lat: number,
   lng: number
 ): Promise<string> => {
   try {
-    const response = await fetch(
+    const response = await axios(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`
     );
 
-    if (!response.ok) {
+    if (!response) {
       throw new Error("Failed to fetch location data");
     }
 
-    const data = await response.json();
+    const data = await response.data;
 
     // Full street-level address
     if (data.display_name) {
