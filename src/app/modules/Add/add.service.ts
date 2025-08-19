@@ -525,6 +525,14 @@ const getUserAds = async (
           image: true,
         },
       },
+      likes: {
+        where: {
+          userId,
+        },
+        select: {
+          type: true,
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
