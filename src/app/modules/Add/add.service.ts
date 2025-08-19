@@ -480,6 +480,7 @@ const getUserAds = async (
     where: whereConditions,
     select: {
       id: true,
+      userId: true,
       category: true,
       description: true,
       content: true,
