@@ -8,7 +8,16 @@ import { IUserUpdate } from "./user.interface";
 import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
-  let locationName: string | null = null;
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
+  }
+  let locationName = user.locationName;
 
   if (payload.location && payload.location.length === 2) {
     const lat = Number(payload.location[0]);

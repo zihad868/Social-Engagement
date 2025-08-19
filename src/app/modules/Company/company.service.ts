@@ -5,6 +5,7 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma } from "@prisma/client";
 import { IUserCompany } from "./company.interface";
+import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const updateUserProfile = async (userId: string, payload: IUserCompany) => {
   const user = await prisma.user.findUnique({
@@ -17,6 +18,17 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
   }
 
+  let locationName = user.locationName;
+
+  if (payload.location && payload.location.length === 2) {
+    const lat = Number(payload.location[0]);
+    const lng = Number(payload.location[1]);
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      locationName = await getLocationNameFromCoordinates(lat, lng);
+    }
+  }
+
   const updateUser = await prisma.user.update({
     where: {
       id: userId,
@@ -27,6 +39,7 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
       contactNumber: payload.contactNumber,
       address: payload.address,
       location: payload.location,
+      locationName: locationName,
       companyType: payload.companyType,
       webSite: payload.webSite,
       profileCompleted: payload.profileCompleted,
@@ -38,6 +51,7 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
       contactNumber: true,
       address: true,
       location: true,
+      locationName: true,
       profileCompleted: true,
       companyType: true,
       webSite: true,
