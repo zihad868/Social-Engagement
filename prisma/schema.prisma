@@ -64,6 +64,7 @@ model User {
   contactNumber    String?
   address          String?
   location         Json?
+  locationName     String?
   fcmToken         String?
   profileCompleted Boolean  @default(false)
 
@@ -115,6 +116,7 @@ model Ad {
   description      String
   content          String
   location         Json
+  locationName     String?
   website          String?
   cta              String?
   friendShare      Float

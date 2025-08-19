@@ -5,6 +5,7 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { IAdd } from "./add.interface";
 import { Prisma } from "@prisma/client";
+import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const createAdd = async (userId: string, add: IAdd) => {
   const user = await prisma.user.findUnique({
@@ -21,6 +22,17 @@ const createAdd = async (userId: string, add: IAdd) => {
     throw new ApiError(httpStatus.CONFLICT, "Only compamy crate ads");
   }
 
+  let locationName: string | null = null;
+
+  if (add.location && add.location.length === 2) {
+    const lat = Number(add.location[0]);
+    const lng = Number(add.location[1]);
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      locationName = await getLocationNameFromCoordinates(lat, lng);
+    }
+  }
+
   const addCreate = await prisma.ad.create({
     data: {
       userId: user.id,
@@ -28,6 +40,7 @@ const createAdd = async (userId: string, add: IAdd) => {
       description: add.description,
       content: add.content,
       location: add.location,
+      locationName: locationName,
       website: add.website,
       cta: add.cta,
       friendShare: add.friendShare,

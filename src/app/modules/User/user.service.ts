@@ -8,9 +8,16 @@ import { IUserUpdate } from "./user.interface";
 import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
-  const location = await getLocationNameFromCoordinates(23.8103, 90.4125);
+  let locationName: string | null = null;
 
-  console.log(location);
+  if (payload.location && payload.location.length === 2) {
+    const lat = Number(payload.location[0]);
+    const lng = Number(payload.location[1]);
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      locationName = await getLocationNameFromCoordinates(lat, lng);
+    }
+  }
 
   const updateUser = await prisma.user.update({
     where: {
@@ -22,6 +29,7 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       contactNumber: payload.contactNumber,
       address: payload.address,
       location: payload.location,
+      locationName: locationName,
       interests: payload.interests,
       dataOfBirth: payload.dataOfBirth,
       gender: payload.gender,
@@ -34,6 +42,7 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       contactNumber: true,
       address: true,
       location: true,
+      locationName: true,
       interests: true,
       dataOfBirth: true,
       gender: true,
