@@ -49,7 +49,9 @@ const updateUserProfile = async (userId: string, payload: IUserCompany) => {
   };
 };
 
-const getCompanyId = async (companyId: string) => {
+const getCompanyId = async (companyId: string, options: IPaginationOptions) => {
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
   const company = await prisma.user.findUnique({
     where: {
       id: companyId,
@@ -72,7 +74,25 @@ const getCompanyId = async (companyId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Company not found");
   }
 
-  return { company };
+  const total = await prisma.ad.count({
+    where: {
+      userId: company.id,
+      isDeleted: false,
+      isStop: false,
+    },
+  });
+
+  const ad = await prisma.ad.findMany({
+    where: {
+      userId: company.id,
+      isDeleted: false,
+      isStop: false,
+    },
+    skip,
+    take: limit,
+  });
+
+  return { meta: { page, limit, total }, company, ad };
 };
 
 const companyDashboard = async (userId: string) => {
