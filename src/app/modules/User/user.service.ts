@@ -33,16 +33,18 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       id: userId,
     },
     data: {
-      name: payload.name,
-      image: payload.image,
-      contactNumber: payload.contactNumber,
-      address: payload.address,
-      location: payload.location,
-      locationName: locationName,
-      interests: payload.interests,
-      dataOfBirth: payload.dataOfBirth,
-      gender: payload.gender,
-      profileCompleted: payload.profileCompleted,
+      ...(payload.name && { name: payload.name }),
+      ...(payload.image && { image: payload.image }),
+      ...(payload.contactNumber && { contactNumber: payload.contactNumber }),
+      ...(payload.address && { address: payload.address }),
+      ...(payload.location && { location: payload.location }),
+      ...(payload.location && { locationName }), // only if location provided
+      ...(payload.interests && { interests: payload.interests }),
+      ...(payload.dataOfBirth && { dataOfBirth: payload.dataOfBirth }),
+      ...(payload.gender && { gender: payload.gender }),
+      ...(payload.profileCompleted !== undefined && {
+        profileCompleted: payload.profileCompleted,
+      }),
     },
     select: {
       name: true,
