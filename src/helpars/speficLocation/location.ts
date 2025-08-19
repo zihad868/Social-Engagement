@@ -1,0 +1,26 @@
+export const getLocationNameFromCoordinates = async (
+  lat: number,
+  lng: number
+): Promise<string> => {
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch location data");
+    }
+
+    const data = await response.json();
+
+    // Full street-level address
+    if (data.display_name) {
+      return data.display_name; // e.g. "123 Example Street, Dhaka, Bangladesh"
+    }
+
+    return "Location not found";
+  } catch (error) {
+    console.error("Error fetching location:", error);
+    return "Unable to fetch location";
+  }
+};

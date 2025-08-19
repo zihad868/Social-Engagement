@@ -5,8 +5,13 @@ import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma } from "@prisma/client";
 import { IUserUpdate } from "./user.interface";
+import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
+  const location = await getLocationNameFromCoordinates(23.8103, 90.4125);
+
+  console.log(location);
+
   const updateUser = await prisma.user.update({
     where: {
       id: userId,
