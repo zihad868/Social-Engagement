@@ -74,6 +74,16 @@ const acceptRejectFriendRequest = async (
     throw new Error("Friend request is not pending");
   }
 
+  if (status === "CANCEL") {
+    const calcel = await prisma.friend.delete({
+      where: {
+        id: request.id,
+      },
+    });
+
+    return calcel;
+  }
+
   const updatedRequest = await prisma.friend.update({
     where: {
       id: reqId,

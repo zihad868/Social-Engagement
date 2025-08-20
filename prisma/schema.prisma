@@ -37,6 +37,7 @@ enum FriendStatus {
   PENDING
   ACCEPTED
   REJECT
+  CANCEL
 }
 
 enum ShareType {
