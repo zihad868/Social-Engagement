@@ -33,6 +33,24 @@ const frienShare = async (
   adId: string,
   receiverId: string
 ) => {
+  const ad = await prisma.ad.findUnique({
+    where: {
+      id: adId,
+    },
+  });
+
+  if (!ad) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
+  }
+
+  if (ad.budget < ad.friendShare) {
+    throw new ApiError(httpStatus.CONFLICT, "Insufficient budget");
+  }
+
+  if (ad.isStop === true) {
+    throw new ApiError(httpStatus.CONFLICT, "Ad now stoped");
+  }
+
   const sender = await prisma.user.findUnique({
     where: {
       id: senderId,
@@ -47,16 +65,6 @@ const frienShare = async (
 
   if (!sender && !receiver) {
     throw new ApiError(httpStatus.NOT_FOUND, "Sender or recever not found");
-  }
-
-  const ad = await prisma.ad.findUnique({
-    where: {
-      id: adId,
-    },
-  });
-
-  if (!ad) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
   }
 
   const company = await prisma.user.findUnique({
@@ -246,6 +254,14 @@ const socialShare = async (senderId: string, adId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
   }
 
+  if (ad.budget < ad.friendShare) {
+    throw new ApiError(httpStatus.CONFLICT, "Insufficient budget");
+  }
+
+  if (ad.isStop === true) {
+    throw new ApiError(httpStatus.CONFLICT, "Ad now stoped");
+  }
+
   const company = await prisma.user.findUnique({
     where: {
       id: ad.userId,
@@ -325,6 +341,20 @@ const socialShare = async (senderId: string, adId: string) => {
       },
     });
 
+    const incremetSocialCount = await TX.ad.update({
+      where: {
+        id: ad.id,
+      },
+      data: {
+        socialShareCnt: {
+          increment: 1,
+        },
+      },
+      select: {
+        socialShareCnt: true,
+      },
+    });
+
     return {
       share,
       earnCoin,
@@ -336,16 +366,6 @@ const socialShare = async (senderId: string, adId: string) => {
 };
 
 const LocationRedeem = async (senderId: string, adId: string) => {
-  const user = await prisma.user.findUnique({
-    where: {
-      id: senderId,
-    },
-  });
-
-  if (!user?.location) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Please setup your location");
-  }
-
   const ad = await prisma.ad.findUnique({
     where: {
       id: adId,
@@ -354,6 +374,24 @@ const LocationRedeem = async (senderId: string, adId: string) => {
 
   if (!ad) {
     throw new ApiError(httpStatus.NOT_FOUND, "Ad not found");
+  }
+
+  if (ad.budget < ad.friendShare) {
+    throw new ApiError(httpStatus.CONFLICT, "Insufficient budget");
+  }
+
+  if (ad.isStop === true) {
+    throw new ApiError(httpStatus.CONFLICT, "Ad now stoped");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: senderId,
+    },
+  });
+
+  if (!user?.location) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Please setup your location");
   }
 
   const company = await prisma.user.findUnique({
@@ -449,6 +487,20 @@ const LocationRedeem = async (senderId: string, adId: string) => {
           },
           select: {
             budget: true,
+          },
+        });
+
+        const incremetSocialCount = await TX.ad.update({
+          where: {
+            id: ad.id,
+          },
+          data: {
+            checkLocationCnt: {
+              increment: 1,
+            },
+          },
+          select: {
+            checkLocationCnt: true,
           },
         });
 
