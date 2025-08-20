@@ -108,12 +108,14 @@ const friendsHistory = async (userId: string) => {
       id: true,
       user1: {
         select: {
+          id: true,
           name: true,
           image: true,
         },
       },
       user2: {
         select: {
+          id: true,
           name: true,
           image: true,
         },
