@@ -106,6 +106,38 @@ const getCompanyAds = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const ExpireCompanyAds = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const filters = pick(req.query, ["search", "category"]);
+  const options = pick(req.query, paginationFields);
+
+  const result = await AddService.ExpireCompanyAds(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Fetched company add categories",
+    data: result,
+  });
+});
+
+const upCommingAd = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const filters = pick(req.query, ["search", "category"]);
+  const options = pick(req.query, paginationFields);
+
+  const result = await AddService.upCommingAd(userId, filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Fetched company add categories",
+    data: result,
+  });
+});
+
 const stopAd = catchAsync(async (req: Request, res: Response) => {
   const addId = req.params.id;
 
@@ -167,6 +199,8 @@ export const AdController = {
   getAdComments,
   getUserAds,
   getCompanyAds,
+  ExpireCompanyAds,
+  upCommingAd,
   stopAd,
   deleteAd,
 };
