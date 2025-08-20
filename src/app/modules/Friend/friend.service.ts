@@ -97,7 +97,8 @@ const acceptRejectFriendRequest = async (
 };
 
 const friendsHistory = async (userId: string) => {
-  const friendList = await prisma.friend.findMany({
+  console.log(userId);
+  const friendListRaw = await prisma.friend.findMany({
     where: {
       AND: [
         { status: "ACCEPTED" },
@@ -121,6 +122,15 @@ const friendsHistory = async (userId: string) => {
         },
       },
     },
+  });
+
+  const friendList = friendListRaw.map((f) => {
+    const friendUser = f.user1.id === userId ? f.user2 : f.user1;
+
+    return {
+      id: f.id, // friend relation id
+      friend: friendUser,
+    };
   });
 
   const friendListCount = await prisma.friend.count({
