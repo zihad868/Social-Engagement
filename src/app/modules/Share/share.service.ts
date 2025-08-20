@@ -131,6 +131,9 @@ const frienShare = async (
           friendShareCnt: {
             increment: 1,
           },
+          shareCount: {
+            increment: 1,
+          },
         },
         select: {
           friendShareCnt: true,
@@ -187,6 +190,12 @@ const frienShare = async (
         budget: {
           decrement: ad.friendShare,
         },
+        friendShareCnt: {
+          increment: 1,
+        },
+        shareCount: {
+          increment: 1,
+        },
       },
       select: {
         budget: true,
@@ -216,27 +225,12 @@ const frienShare = async (
         company.fcmToken || ""
       );
 
-    const incrementShare = await TX.ad.update({
-      where: {
-        id: ad.id,
-      },
-      data: {
-        friendShareCnt: {
-          increment: 1,
-        },
-      },
-      select: {
-        friendShareCnt: true,
-      },
-    });
-
     return {
       share,
       earnCoin,
       decrementBudget,
       userNotification,
       companyNotification,
-      incrementShare,
     };
   });
 
@@ -335,23 +329,15 @@ const socialShare = async (senderId: string, adId: string) => {
         budget: {
           decrement: ad.socialShare,
         },
-      },
-      select: {
-        budget: true,
-      },
-    });
-
-    const incremetSocialCount = await TX.ad.update({
-      where: {
-        id: ad.id,
-      },
-      data: {
-        socialShareCnt: {
+        friendShareCnt: {
+          increment: 1,
+        },
+        shareCount: {
           increment: 1,
         },
       },
       select: {
-        socialShareCnt: true,
+        budget: true,
       },
     });
 
@@ -484,23 +470,15 @@ const LocationRedeem = async (senderId: string, adId: string) => {
             budget: {
               decrement: ad.checkLocation,
             },
-          },
-          select: {
-            budget: true,
-          },
-        });
-
-        const incremetSocialCount = await TX.ad.update({
-          where: {
-            id: ad.id,
-          },
-          data: {
             checkLocationCnt: {
+              increment: 1,
+            },
+            shareCount: {
               increment: 1,
             },
           },
           select: {
-            checkLocationCnt: true,
+            budget: true,
           },
         });
 
