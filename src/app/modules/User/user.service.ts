@@ -4,7 +4,7 @@ import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
 import { Prisma } from "@prisma/client";
-import { IUserUpdate } from "./user.interface";
+import { ICryptoWalletInput, IUserUpdate } from "./user.interface";
 import { getLocationNameFromCoordinates } from "../../../helpars/speficLocation/location";
 
 const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
@@ -213,10 +213,87 @@ const wallet = async (userId: string) => {
   };
 };
 
+const CreateCryptoWallet = async (payload: ICryptoWalletInput) => {
+  const { userId, walletType, walletAddress } = payload;
+
+  const wallet = await prisma.cryptoWallet.upsert({
+    where: { userId },
+    update: {
+      walletType,
+      walletAddress,
+      updatedAt: new Date(),
+    },
+    create: {
+      userId,
+      walletType,
+      walletAddress,
+    },
+  });
+
+  return {
+    wallet,
+  };
+};
+
+const withdrawCrypto = async (userId: string, coin: number) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found address");
+  }
+
+  const walletAdress = await prisma.cryptoWallet.findUnique({
+    where: {
+      userId: userId,
+    },
+  });
+
+  if (!walletAdress) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "Plsase setup your wallet address"
+    );
+  }
+
+  if (user.coin < coin) {
+    throw new ApiError(httpStatus.NOT_FOUND, "You not have avialable coin");
+  }
+
+  const reqiest = await prisma.$transaction(async (TX) => {
+    const userRequst = await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        coin: {
+          decrement: coin,
+        },
+      },
+    });
+
+    const pandingCoinReq = await prisma.cryptoWallet.update({
+      where: {
+        userId: user.id,
+      },
+      data: {
+        pendingCrypto: {
+          increment: coin,
+        },
+      },
+    });
+  });
+};
+
 export const UserService = {
   updateUserProfile,
   createLike,
   createComment,
   deleteComment,
   wallet,
+  CreateCryptoWallet,
+  withdrawCrypto,
 };

@@ -108,19 +108,23 @@ model User {
   sendComNotifications    CompanyNotification[] @relation("SendComNotifications")
   receiveComNotifications CompanyNotification[] @relation("ReceiveComNotifications")
   cryptoWallets           CryptoWallet[]
+  cryptoRequests          CryptoRequest[]
 
   @@map("users")
 }
 
 model CryptoWallet {
   id            String @id @default(cuid())
-  userId        String
+  userId        String @unique
+  pendingCrypto Float  @default(0)
   walletType    String
   walletAddress String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cryptoWallets")
 }
 
 model Ad {
@@ -295,4 +299,22 @@ model CompanyNotification {
   recever User @relation("ReceiveComNotifications", fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("companyNotifications")
+}
+
+enum RequestStatus {
+  PENDING
+  CANCELLED
+  APPROVED
+}
+
+model CryptoRequest {
+  id        String        @id @default(cuid())
+  userId    String
+  status    RequestStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cryptoRequests")
 }

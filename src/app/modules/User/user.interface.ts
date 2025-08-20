@@ -9,3 +9,9 @@ export interface IUserUpdate {
   gender?: string;
   profileCompleted?: boolean;
 }
+
+export interface ICryptoWalletInput {
+  userId: string;
+  walletType: string;
+  walletAddress: string;
+}

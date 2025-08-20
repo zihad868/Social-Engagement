@@ -15,6 +15,9 @@ router.get("/wallet", auth(), UserController.wallet);
 router.post("/like/:adId", auth(), UserController.createLike);
 router.post("/comment/:adId", auth(), UserController.createComment);
 
+router.post("/create-wallet", auth(), UserController.CreateCryptoWallet);
+router.post("/withdraw-coin", auth(), UserController.withdrawCrypto);
+
 router.patch(
   "/update-profile",
   auth(UserRole.USER),

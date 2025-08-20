@@ -101,10 +101,46 @@ const wallet = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const CreateCryptoWallet = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { walletAddress, walletType } = req.body;
+
+  const data = {
+    userId,
+    walletAddress,
+    walletType,
+  };
+
+  const result = await UserService.CreateCryptoWallet(data);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Create wallet sucessfully",
+    data: result,
+  });
+});
+
+const withdrawCrypto = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { coin } = req.body;
+
+  const result = await UserService.withdrawCrypto(userId, coin);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Request send sucessfully",
+    data: result,
+  });
+});
+
 export const UserController = {
   updateUserProfile,
   createLike,
   createComment,
   deleteComment,
   wallet,
+  CreateCryptoWallet,
+  withdrawCrypto,
 };
