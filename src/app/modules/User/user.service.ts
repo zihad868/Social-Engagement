@@ -196,6 +196,15 @@ const wallet = async (userId: string) => {
       senderId: userId,
       rewards: true,
     },
+    select: {
+      adId: true,
+      value: true,
+      shareType: true,
+      category: true,
+      description: true,
+      companyId: true,
+      createdAt: true,
+    },
   });
 
   return {
