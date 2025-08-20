@@ -183,6 +183,7 @@ const friendsHistory = async (userId: string) => {
     select: {
       follower: {
         select: {
+          id: true,
           name: true,
           image: true,
         },
