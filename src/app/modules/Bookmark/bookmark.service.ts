@@ -31,6 +31,10 @@ const createBookmark = async (userId: string, adId: string) => {
         id: alreadyBookmarked.id,
       },
     });
+
+    return {
+      status: false,
+    };
   }
 
   const bookmark = await prisma.bookmark.create({
@@ -40,7 +44,7 @@ const createBookmark = async (userId: string, adId: string) => {
     },
   });
 
-  return bookmark;
+  return { bookmark, status: true };
 };
 
 const getBookmarks = async (

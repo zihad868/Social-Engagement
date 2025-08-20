@@ -17,8 +17,8 @@ const createBookmark = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: "Ad bookmarked successfully",
-    data: result,
+    message: `Ad ${result.status ? "bookmarked" : "unboked"} successfully`,
+    data: result.bookmark,
   });
 });
 
