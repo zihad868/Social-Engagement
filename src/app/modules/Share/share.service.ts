@@ -115,10 +115,25 @@ const frienShare = async (
           company.fcmToken || ""
         );
 
+      const incrementShare = await TX.ad.update({
+        where: {
+          id: ad.id,
+        },
+        data: {
+          friendShareCnt: {
+            increment: 1,
+          },
+        },
+        select: {
+          friendShareCnt: true,
+        },
+      });
+
       return {
         share,
         userNotification,
         companyNotification,
+        incrementShare,
       };
     });
 
@@ -193,12 +208,27 @@ const frienShare = async (
         company.fcmToken || ""
       );
 
+    const incrementShare = await TX.ad.update({
+      where: {
+        id: ad.id,
+      },
+      data: {
+        friendShareCnt: {
+          increment: 1,
+        },
+      },
+      select: {
+        friendShareCnt: true,
+      },
+    });
+
     return {
       share,
       earnCoin,
       decrementBudget,
       userNotification,
       companyNotification,
+      incrementShare,
     };
   });
 
