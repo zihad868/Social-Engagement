@@ -40,7 +40,7 @@ const updateUserProfile = async (userId: string, payload: IUserUpdate) => {
       ...(payload.location && { location: payload.location }),
       ...(payload.location && { locationName }), // only if location provided
       ...(payload.interests && { interests: payload.interests }),
-      ...(payload.dataOfBirth && { dataOfBirth: payload.dataOfBirth }),
+      ...(payload.dateOfBirth && { dataOfBirth: payload.dateOfBirth }),
       ...(payload.gender && { gender: payload.gender }),
       ...(payload.profileCompleted !== undefined && {
         profileCompleted: payload.profileCompleted,
