@@ -26,7 +26,11 @@ const createBookmark = async (userId: string, adId: string) => {
   });
 
   if (alreadyBookmarked) {
-    throw new ApiError(httpStatus.CONFLICT, "Ad already bookmarked");
+    await prisma.bookmark.delete({
+      where: {
+        id: alreadyBookmarked.id,
+      },
+    });
   }
 
   const bookmark = await prisma.bookmark.create({
