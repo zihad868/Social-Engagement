@@ -142,6 +142,7 @@ const getSingleAd = async (userId: string, addId: string) => {
   const frientShare = await prisma.share.findFirst({
     where: {
       senderId: userId,
+      adId: addId,
       shareType: "FRIEND",
       rewards: true,
     },
@@ -150,6 +151,7 @@ const getSingleAd = async (userId: string, addId: string) => {
   const socialShare = await prisma.share.findFirst({
     where: {
       senderId: userId,
+      adId: addId,
       shareType: "SOCIAL",
       rewards: true,
     },
@@ -158,6 +160,7 @@ const getSingleAd = async (userId: string, addId: string) => {
   const redeem = await prisma.share.findFirst({
     where: {
       senderId: userId,
+      adId: addId,
       shareType: "LOCATION",
       rewards: true,
     },

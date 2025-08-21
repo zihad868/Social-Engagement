@@ -38,9 +38,9 @@ const socialShare = catchAsync(async (req: Request, res: Response) => {
 
 const LocationRedeem = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  const { adId } = req.body;
+  const { adId, location } = req.body;
 
-  const result = await ShareService.LocationRedeem(userId, adId);
+  const result = await ShareService.LocationRedeem(userId, adId, location);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,

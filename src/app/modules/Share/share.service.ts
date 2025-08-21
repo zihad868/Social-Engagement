@@ -354,7 +354,11 @@ const socialShare = async (senderId: string, adId: string) => {
   return socialShare;
 };
 
-const LocationRedeem = async (senderId: string, adId: string) => {
+const LocationRedeem = async (
+  senderId: string,
+  adId: string,
+  givenLocation: string[]
+) => {
   const ad = await prisma.ad.findUnique({
     where: {
       id: adId,
@@ -423,18 +427,25 @@ const LocationRedeem = async (senderId: string, adId: string) => {
   if (
     Array.isArray(ad.location) &&
     ad.location.length === 2 &&
-    Array.isArray(user.location) &&
-    user.location.length === 2
+    Array.isArray(givenLocation) &&
+    givenLocation.length === 2
   ) {
-    const adLocation = ad.location as [number, number];
-    const userLocation = user.location as [number, number];
+    const [adLatRaw, adLngRaw] = ad.location as [
+      string | number,
+      string | number
+    ];
+    const [userLatRaw, userLngRaw] = givenLocation as [
+      string | number,
+      string | number
+    ];
 
-    const distance = calculateDistance(
-      userLocation[0],
-      userLocation[1],
-      adLocation[0],
-      adLocation[1]
-    );
+    // Convert safely to number
+    const adLat = Number(adLatRaw);
+    const adLng = Number(adLngRaw);
+    const userLat = Number(userLatRaw);
+    const userLng = Number(userLngRaw);
+
+    const distance = calculateDistance(userLat, userLng, adLat, adLng);
 
     if (distance <= 80) {
       const redeem = await prisma.$transaction(async (TX) => {
