@@ -11,6 +11,7 @@ const upload = multer({ storage: createStorage("profile") });
 const fileUpload = upload.single("file");
 
 router.get("/wallet", auth(), UserController.wallet);
+router.get("/payment-history", auth(), UserController.PaymentHistory);
 
 router.post("/like/:adId", auth(), UserController.createLike);
 router.post("/comment/:adId", auth(), UserController.createComment);

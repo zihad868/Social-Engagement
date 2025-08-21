@@ -206,6 +206,9 @@ const wallet = async (userId: string) => {
       companyName: true,
       createdAt: true,
     },
+    orderBy: {
+      createdAt: "desc",
+    },
   });
 
   return {
@@ -289,6 +292,35 @@ const withdrawCrypto = async (userId: string, coin: number) => {
   });
 };
 
+const PaymentHistory = async (userId: string, options: IPaginationOptions) => {
+  const { page, skip, limit } = paginationHelpers.calculatePagination(options);
+
+  const withdraw = await prisma.cryptoRequest.findMany({
+    where: {
+      userId: userId,
+    },
+    select: {
+      transactionId: true,
+      trsactionDate: true,
+      status: true,
+    },
+    skip,
+    take: limit,
+    orderBy: { createdAt: "desc" },
+  });
+
+  const total = await prisma.cryptoRequest.count({
+    where: {
+      userId,
+    },
+  });
+
+  return {
+    meta: { page, limit, total },
+    data: withdraw,
+  };
+};
+
 export const UserService = {
   updateUserProfile,
   createLike,
@@ -297,4 +329,5 @@ export const UserService = {
   wallet,
   CreateCryptoWallet,
   withdrawCrypto,
+  PaymentHistory,
 };

@@ -135,6 +135,20 @@ const withdrawCrypto = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const PaymentHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const options = pick(req.query, paginationFields);
+
+  const result = await UserService.PaymentHistory(userId, options);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Request send sucessfully",
+    data: result,
+  });
+});
+
 export const UserController = {
   updateUserProfile,
   createLike,
@@ -143,4 +157,5 @@ export const UserController = {
   wallet,
   CreateCryptoWallet,
   withdrawCrypto,
+  PaymentHistory,
 };
