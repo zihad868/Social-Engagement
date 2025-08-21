@@ -17,7 +17,7 @@ const userNotification = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: "Friend request sent successfully",
+    message: "Notifications get successfully",
     data: result,
   });
 });
