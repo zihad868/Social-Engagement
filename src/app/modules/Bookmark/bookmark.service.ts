@@ -109,7 +109,15 @@ const getBookmarks = async (
   const [bookmarks, total] = await prisma.$transaction([
     prisma.bookmark.findMany({
       where: whereConditions,
-      include: { ad: true },
+      select: {
+        ad: true,
+        user: {
+          select: {
+            name: true,
+            image: true,
+          },
+        },
+      },
       skip,
       take: limit,
       orderBy: { createdAt: "desc" },
