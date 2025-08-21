@@ -313,6 +313,7 @@ model CryptoRequest {
   userId        String
   transactionId String?
   trsactionDate DateTime?
+  coin          Float?
   status        RequestStatus @default(PENDING)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

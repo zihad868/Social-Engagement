@@ -268,7 +268,7 @@ const withdrawCrypto = async (userId: string, coin: number) => {
   }
 
   const reqiest = await prisma.$transaction(async (TX) => {
-    const userRequst = await prisma.user.update({
+    const userRequst = await TX.user.update({
       where: {
         id: user.id,
       },
@@ -279,7 +279,7 @@ const withdrawCrypto = async (userId: string, coin: number) => {
       },
     });
 
-    const pandingCoinReq = await prisma.cryptoWallet.update({
+    const pandingCoinReq = await TX.cryptoWallet.update({
       where: {
         userId: user.id,
       },
@@ -287,6 +287,14 @@ const withdrawCrypto = async (userId: string, coin: number) => {
         pendingCrypto: {
           increment: coin,
         },
+      },
+    });
+
+    const cratePayment = await TX.cryptoRequest.create({
+      data: {
+        userId: user.id,
+        coin: coin,
+        transactionId: "SVTGHTy5t%HJs",
       },
     });
   });
@@ -303,6 +311,7 @@ const PaymentHistory = async (userId: string, options: IPaginationOptions) => {
       transactionId: true,
       trsactionDate: true,
       status: true,
+      coin: true,
     },
     skip,
     take: limit,
