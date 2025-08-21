@@ -383,9 +383,9 @@ const LocationRedeem = async (
     },
   });
 
-  if (!user?.location) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Please setup your location");
-  }
+  // if (!user?.location) {
+  //   throw new ApiError(httpStatus.NOT_FOUND, "Please setup your location");
+  // }
 
   const company = await prisma.user.findUnique({
     where: {
