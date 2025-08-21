@@ -229,6 +229,7 @@ model Share {
   description String
   link        String?
   companyId   String?
+  companyName String?
   rewards     Boolean   @default(false)
 
   sender  User  @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)

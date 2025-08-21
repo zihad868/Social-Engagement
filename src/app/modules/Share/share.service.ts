@@ -97,6 +97,7 @@ const frienShare = async (
           category: ad.category,
           description: ad.description,
           companyId: ad.userId,
+          companyName: company.name,
           link: `Link to single ad ${ad.id}`,
         },
       });
@@ -165,6 +166,7 @@ const frienShare = async (
         category: ad.category,
         description: ad.description,
         companyId: ad.userId,
+        companyName: company.name,
         link: `Link to single ad ${ad.id}`,
         rewards: true,
       },
@@ -305,6 +307,7 @@ const socialShare = async (senderId: string, adId: string) => {
         category: ad.category,
         description: ad.description,
         companyId: ad.userId,
+        companyName: company.name,
         link: `Link to single ad ${ad.id}`,
         rewards: true,
       },
