@@ -203,6 +203,7 @@ const wallet = async (userId: string) => {
       category: true,
       description: true,
       companyId: true,
+      companyName: true,
       createdAt: true,
     },
   });
