@@ -93,7 +93,7 @@ const getUserAds = catchAsync(async (req: Request, res: Response) => {
 const getCompanyAds = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
 
-  const filters = pick(req.query, ["search", "category"]);
+  const filters = pick(req.query, ["search", "category", "adType"]);
   const options = pick(req.query, paginationFields);
 
   const result = await AddService.getCompanyAds(userId, filters, options);

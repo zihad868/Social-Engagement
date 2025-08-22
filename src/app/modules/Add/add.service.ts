@@ -567,10 +567,11 @@ const getCompanyAds = async (
   filters: {
     search?: string;
     category?: string;
+    adType?: string;
   },
   options: IPaginationOptions
 ) => {
-  const { search, category } = filters;
+  const { search, category, adType } = filters;
   const { page, skip, limit } = paginationHelpers.calculatePagination(options);
 
   const user = await prisma.user.findUnique({
@@ -583,15 +584,39 @@ const getCompanyAds = async (
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  const andConditions: Prisma.AdWhereInput[] = [
-    {
-      startDate: { lte: new Date() }, // already started
-      endDate: { gte: new Date() }, // not yet ended
+  const andConditions: Prisma.AdWhereInput[] = [];
+
+  // Running Ads
+  if (!adType) {
+    andConditions.push({
+      startDate: { lte: new Date() },
+      endDate: { gte: new Date() },
       isDeleted: false,
       isStop: false,
       userId: user.id,
-    },
-  ];
+    });
+  }
+
+  // Expired Ads
+  console.log(adType);
+  if (adType === "expire") {
+    andConditions.push({
+      endDate: { lt: new Date() },
+      isDeleted: false,
+      isStop: false,
+      userId: user.id,
+    });
+  }
+
+  // Upcoming Ads
+  if (adType === "upcomming") {
+    andConditions.push({
+      startDate: { gt: new Date() },
+      isDeleted: false,
+      isStop: false,
+      userId: user.id,
+    });
+  }
 
   // 🔍 Search by name or description
   if (search) {
