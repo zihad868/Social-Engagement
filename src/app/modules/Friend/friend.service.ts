@@ -3,7 +3,8 @@ import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../helpars/paginationHelper";
-import { FriendStatus, Prisma } from "@prisma/client";
+import { FriendStatus, NotificationType, Prisma } from "@prisma/client";
+import { NotificationService } from "../Notification/notification.service";
 
 const sendFriendRequest = async (senderId: string, receiverId: string) => {
   if (senderId === receiverId) {
@@ -13,11 +14,21 @@ const sendFriendRequest = async (senderId: string, receiverId: string) => {
     );
   }
 
+  const sender = await prisma.user.findUnique({
+    where: {
+      id: senderId,
+    },
+  });
+
   const user = await prisma.user.findUnique({
     where: {
       id: receiverId,
     },
   });
+
+  if (!sender) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sender not found");
+  }
 
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "Recever not found");
@@ -46,15 +57,33 @@ const sendFriendRequest = async (senderId: string, receiverId: string) => {
   }
 
   // Create new friend request
-  const friendRequest = await prisma.friend.create({
-    data: {
-      user1Id: senderId,
-      user2Id: receiverId,
-      status: FriendStatus.PENDING,
-    },
+
+  const notification = await prisma.$transaction(async (TX) => {
+    const friendRequest = await TX.friend.create({
+      data: {
+        user1Id: senderId,
+        user2Id: receiverId,
+        status: FriendStatus.PENDING,
+      },
+    });
+
+    const sendNotification = await NotificationService.createUserNotification(
+      TX,
+      senderId,
+      receiverId,
+      sender?.name || "",
+      sender?.image || "",
+      NotificationType.FRIEND,
+      friendRequest.id,
+      undefined,
+      "friend-request",
+      user.fcmToken || ""
+    );
+
+    return { friendRequest, sendNotification };
   });
 
-  return friendRequest;
+  return notification;
 };
 
 const acceptRejectFriendRequest = async (

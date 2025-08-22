@@ -49,6 +49,7 @@ enum ShareType {
 enum NotificationType {
   AD
   SHARE
+  FRIEND
 }
 
 // ---------------------------------------------------------

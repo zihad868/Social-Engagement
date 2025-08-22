@@ -33,6 +33,8 @@ const createUserNotification = async (
     },
   });
 
+  console.log("notification");
+
   if (!fcmToken) {
     console.log("Fcm token null");
     return {
