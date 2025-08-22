@@ -70,10 +70,10 @@ const sendFriendRequest = async (senderId: string, receiverId: string) => {
     const sendNotification = await NotificationService.createUserNotification(
       TX,
       senderId,
-      receiverId,
+      user.id,
       sender?.name || "",
       sender?.image || "",
-      NotificationType.FRIEND,
+      NotificationType.REQUEST,
       friendRequest.id,
       undefined,
       "friend-request",
@@ -119,6 +119,21 @@ const acceptRejectFriendRequest = async (
     },
     data: {
       status: status,
+    },
+  });
+
+  const notification = await prisma.userNotification.findFirst({
+    where: {
+      reqId: reqId,
+    },
+  });
+
+  const notificationUpdate = await prisma.userNotification.update({
+    where: {
+      id: notification?.id,
+    },
+    data: {
+      notificationType: NotificationType.FRIEND,
     },
   });
 

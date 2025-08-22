@@ -150,7 +150,7 @@ const userNotification = async (
 
   const total = await prisma.userNotification.count({
     where: {
-      senderId: userId,
+      receiverId: userId,
     },
   });
 
