@@ -63,6 +63,7 @@ const registerAccount = async (payload: IRegisterUser) => {
           email: payload.email,
           password: hashPassword,
           role: payload.role as UserRole,
+          fcmToken: payload.fcmToken,
           otp: randomOtp,
           otpExpiresAt: otpExpiry,
         },
@@ -203,13 +204,15 @@ const refreshToken = async (refreshToken: string) => {
 const loginUser = async (
   email: string,
   password?: string,
-  keepMeLogin?: boolean
+  fcmToken?: string
 ) => {
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
       email: email,
     },
   });
+
+  console.log(fcmToken);
 
   if (!userData) {
     throw new ApiError(404, "User not found");
@@ -239,6 +242,7 @@ const loginUser = async (
       data: {
         otp: randomOtp,
         otpExpiresAt: otpExpiry,
+        fcmToken: fcmToken,
       },
     });
 
@@ -281,6 +285,7 @@ const loginUser = async (
       data: {
         accessToken: accessToken,
         refreshToken: refreshToken,
+        fcmToken: fcmToken,
       },
     });
 
@@ -308,6 +313,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
           role: payload.role,
           image: payload.image,
           isVerified: true,
+          fcmToken: payload.fcmToken,
         },
       });
 
@@ -338,6 +344,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         data: {
           accessToken: accessToken,
           refreshToken: refreshToken,
+          fcmToken: payload.fcmToken,
         },
       });
 
@@ -383,6 +390,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       data: {
         accessToken: accessToken,
         refreshToken: refreshToken,
+        fcmToken: payload.fcmToken,
       },
     });
 

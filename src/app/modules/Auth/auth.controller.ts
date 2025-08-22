@@ -57,9 +57,9 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
 });
 
 const loginUser = catchAsync(async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password, fcmToken } = req.body;
 
-  const result = await AuthServices.loginUser(email, password);
+  const result = await AuthServices.loginUser(email, password, fcmToken);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

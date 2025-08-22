@@ -5,10 +5,12 @@ export interface IRegisterUser {
   email: string;
   password: string;
   role: UserRole;
+  fcmToken?: string;
 }
 
 export interface IGoogleLogin {
   email: string;
   role: UserRole;
+  fcmToken?: string;
   image?: string;
 }
