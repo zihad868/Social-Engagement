@@ -130,6 +130,7 @@ const getSingleAd = async (userId: string, addId: string) => {
       friendShareCnt: true,
       socialShareCnt: true,
       checkLocationCnt: true,
+      isStop: true,
       user: {
         select: {
           name: true,
