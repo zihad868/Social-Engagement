@@ -147,7 +147,7 @@ const stopAdOrRun = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: `Ad ${status ? "stop" : "repostj"}  successfully`,
+    message: `Ad ${status ? "stop" : "repost"}  successfully`,
     data: ad,
   });
 });
