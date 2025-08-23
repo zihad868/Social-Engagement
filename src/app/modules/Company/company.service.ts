@@ -144,8 +144,11 @@ const companyDashboard = async (userId: string) => {
 
   const activeAd = await prisma.ad.count({
     where: {
-      userId: user.id,
+      startDate: { lte: new Date() },
+      endDate: { gte: new Date() },
+      isDeleted: false,
       isStop: false,
+      userId: user.id,
     },
   });
 
