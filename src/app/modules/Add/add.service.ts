@@ -170,6 +170,17 @@ const getSingleAd = async (userId: string, addId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Add not found");
   }
 
+  await prisma.ad.update({
+    where: {
+      id: ad.id,
+    },
+    data: {
+      viewCount: {
+        increment: 1,
+      },
+    },
+  });
+
   return {
     ad,
     isFriendShare: !!frientShare,
