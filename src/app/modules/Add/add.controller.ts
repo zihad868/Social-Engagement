@@ -138,15 +138,16 @@ const upCommingAd = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const stopAd = catchAsync(async (req: Request, res: Response) => {
+const stopAdOrRun = catchAsync(async (req: Request, res: Response) => {
   const addId = req.params.id;
+  const { status } = req.body;
 
-  const ad = await AddService.stopAd(addId);
+  const ad = await AddService.stopAdOrRun(addId, status);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Ad stop successfully",
+    message: `Ad ${status ? "stop" : "repostj"}  successfully`,
     data: ad,
   });
 });
@@ -201,6 +202,6 @@ export const AdController = {
   getCompanyAds,
   ExpireCompanyAds,
   upCommingAd,
-  stopAd,
+  stopAdOrRun,
   deleteAd,
 };

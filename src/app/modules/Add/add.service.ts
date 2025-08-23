@@ -603,7 +603,7 @@ const getCompanyAds = async (
       startDate: { lte: new Date() },
       endDate: { gte: new Date() },
       isDeleted: false,
-      isStop: false,
+      // isStop: false,
       userId: user.id,
     });
   }
@@ -811,7 +811,7 @@ const upCommingAd = async (
   };
 };
 
-const stopAd = async (adId: string) => {
+const stopAdOrRun = async (adId: string, status: boolean) => {
   const adExist = await prisma.ad.findUnique({
     where: {
       id: adId,
@@ -827,7 +827,7 @@ const stopAd = async (adId: string) => {
       id: adExist.id,
     },
     data: {
-      isStop: true,
+      isStop: status,
     },
   });
 
@@ -871,6 +871,6 @@ export const AddService = {
   getCompanyAds,
   ExpireCompanyAds,
   upCommingAd,
-  stopAd,
+  stopAdOrRun,
   deleteAd,
 };
