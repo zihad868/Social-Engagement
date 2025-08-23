@@ -145,12 +145,27 @@ const companyDashboard = async (userId: string) => {
   const activeAd = await prisma.ad.count({
     where: {
       userId: user.id,
+      isStop: false,
+    },
+  });
+
+  const stats = await prisma.ad.aggregate({
+    where: {
+      userId: user.id,
+    },
+    _sum: {
+      viewCount: true,
+      shareCount: true,
+      checkLocationCnt: true,
     },
   });
 
   return {
     totalAd,
     activeAd,
+    totalViews: stats._sum.viewCount ?? 0,
+    totalShares: stats._sum.shareCount ?? 0,
+    totalCheckins: stats._sum.checkLocationCnt ?? 0,
   };
 };
 
