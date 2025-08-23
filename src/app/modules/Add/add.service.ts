@@ -645,6 +645,14 @@ const getCompanyAds = async (
     where: whereConditions,
     skip,
     take: limit,
+    include: {
+      user: {
+        select: {
+          name: true,
+          image: true,
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
 

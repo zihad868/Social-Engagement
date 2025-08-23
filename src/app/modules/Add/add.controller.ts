@@ -159,7 +159,7 @@ const deleteAd = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Ad stop successfully",
+    message: "Ad deleted successfully",
     data: ad,
   });
 });
